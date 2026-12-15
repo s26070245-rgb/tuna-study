@@ -1,0 +1,2614 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HK Middle School Study Hub | 香港初中溫習平台 (S1–S3)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F9FAFB;
+            color: #111827;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F9FAFB; }
+        ::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 9999px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased text-slate-900 bg-[#F9FAFB] selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Subtle Notification Toast -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Minimalist Top Header -->
+    <header class="bg-white border-b border-slate-200/80">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('syllabus')">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white">
+                    <i class="fa-solid fa-book-open text-sm"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight text-slate-900 leading-none">HK Middle School Study Hub</h1>
+                    <p class="text-xs text-slate-500 mt-1">香港初中課程與考試溫習平台 (Form 1 – Form 3)</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs text-slate-500">
+                <span id="header-school-pill" class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-medium">
+                    LUAC • Form 2 (S2)
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Centered Container -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-8">
+
+        <!-- 1. District, School & Form/Year Search Card (Middle School S1-S3 Only) -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                <!-- 18-District Filter -->
+                <div class="sm:col-span-3">
+                    <label for="district-filter-select" class="block text-xs font-medium text-slate-500 mb-1.5">
+                        District 十八區
+                    </label>
+                    <select id="district-filter-select" onchange="onDistrictFilterChange(this.value)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+                        <option value="ALL">All 18 Districts 全港十八區</option>
+                        <optgroup label="Hong Kong Island 香港島">
+                            <option value="Central & Western">Central & Western 中西區</option>
+                            <option value="Wan Chai">Wan Chai 灣仔區</option>
+                            <option value="Eastern">Eastern 東區</option>
+                            <option value="Southern">Southern 南區</option>
+                        </optgroup>
+                        <optgroup label="Kowloon 九龍">
+                            <option value="Yau Tsim Mong">Yau Tsim Mong 油尖旺區</option>
+                            <option value="Sham Shui Po">Sham Shui Po 深水埗區</option>
+                            <option value="Kowloon City">Kowloon City 九龍城區</option>
+                            <option value="Wong Tai Sin">Wong Tai Sin 黃大仙區</option>
+                            <option value="Kwun Tong">Kwun Tong 觀塘區</option>
+                        </optgroup>
+                        <optgroup label="New Territories & Islands 新界及離島">
+                            <option value="Kwai Tsing">Kwai Tsing 葵青區</option>
+                            <option value="Tsuen Wan">Tsuen Wan 荃灣區</option>
+                            <option value="Tuen Mun">Tuen Mun 屯門區</option>
+                            <option value="Yuen Long">Yuen Long 元朗區</option>
+                            <option value="North">North 北區</option>
+                            <option value="Tai Po">Tai Po 大埔區</option>
+                            <option value="Sha Tin">Sha Tin 沙田區</option>
+                            <option value="Sai Kung">Sai Kung 西貢區</option>
+                            <option value="Islands">Islands 離島區</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <!-- School Search Input (450+ HK Secondary/Middle Schools) -->
+                <div class="sm:col-span-6 relative">
+                    <label for="school-search-input" class="block text-xs font-medium text-slate-500 mb-1.5">
+                        Middle School 全港中學搜尋 (<span id="school-count-label">450+</span> Schools)
+                    </label>
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input 
+                            type="text" 
+                            id="school-search-input" 
+                            autocomplete="off"
+                            onfocus="openSchoolDropdown()"
+                            oninput="filterSchools(this.value)"
+                            placeholder="Search any HK school (e.g. LUAC, SPCC, DBS, QC, LSC, 宏信, 皇仁, 喇沙)..." 
+                            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                        >
+                        <button type="button" onclick="clearSchoolSearch()" title="Clear" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    </div>
+
+                    <!-- Autocomplete Dropdown -->
+                    <div id="school-dropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-lg z-40 max-h-72 overflow-y-auto divide-y divide-slate-100">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Junior Form / Year Selector (Middle School S1-S3 Only) -->
+                <div class="sm:col-span-3">
+                    <label for="form-year-select" class="block text-xs font-medium text-slate-500 mb-1.5">
+                        Middle School Form 初中級別
+                    </label>
+                    <select id="form-year-select" onchange="onFormYearChange(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+                        <option value="S1">Form 1 (S1 / 中一)</option>
+                        <option value="S2" selected>Form 2 (S2 / 中二)</option>
+                        <option value="S3">Form 3 (S3 / 中三)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Compact Selected School Summary -->
+            <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="school-code-badge" class="px-2 py-0.5 rounded-md font-semibold bg-indigo-50 text-indigo-700">LUAC</span>
+                    <span id="school-full-name" class="font-semibold text-slate-900">Lutheran Academy (基督教香港信義會宏信書院)</span>
+                    <span id="school-district-pill" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium">Yuen Long 元朗區</span>
+                </div>
+                <span id="school-track-info" class="text-slate-500">EMI • DSS Through-train (MYP / Junior Secondary)</span>
+            </div>
+        </section>
+
+        <!-- 2. Clean 3-Tab Navigation -->
+        <nav class="flex items-center gap-1 p-1 bg-slate-200/60 rounded-xl self-start">
+            <button id="tab-btn-syllabus" onclick="switchTab('syllabus')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-slate-900 shadow-xs">
+                Syllabus & Topics
+            </button>
+            <button id="tab-btn-quiz" onclick="switchTab('quiz')" class="px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+                Practice Quiz
+            </button>
+            <button id="tab-btn-notes" onclick="switchTab('notes')" class="px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 flex items-center gap-2">
+                <span>My Notes & Timer</span>
+                <span id="notes-count-pill" class="px-1.5 py-0.2 text-[11px] rounded-full bg-slate-200 text-slate-700 font-semibold">0</span>
+            </button>
+        </nav>
+
+        <!-- ================= TAB 1: SYLLABUS & TOPICS ================= -->
+        <section id="view-syllabus" class="flex flex-col gap-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 id="syllabus-title" class="text-lg font-bold text-slate-900">LUAC — Form 2 (S2) Junior Secondary Subjects</h2>
+                    <p id="syllabus-subtitle" class="text-sm text-slate-500 mt-0.5">Select any middle school subject to view exam paper formats, syllabus topics, and practice questions.</p>
+                </div>
+            </div>
+
+            <!-- Clean Category Filter Pills -->
+            <div id="syllabus-category-pills" class="flex flex-wrap items-center gap-1.5">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Selected Subject Exam Detail Drawer (Clean expandable panel) -->
+            <div id="subject-detail-panel" class="hidden bg-white border border-indigo-200 rounded-2xl p-5 sm:p-6 shadow-xs">
+                <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="detail-subject-category" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">Core Languages & Maths</span>
+                            <span id="detail-school-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">LUAC • Form 2</span>
+                        </div>
+                        <h3 id="detail-subject-title" class="text-lg font-bold text-slate-900 mt-1.5">English Language (英國語文)</h3>
+                        <p id="detail-paper-breakdown" class="text-xs text-slate-500 mt-1">Term Exam: Paper 1 Reading & Usage • Paper 2 Writing • Paper 3 Listening • Paper 4 Speaking</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="detail-practice-btn" onclick="launchDetailSubjectPractice()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors inline-flex items-center gap-1.5">
+                            <span>Practice This Subject</span>
+                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </button>
+                        <button onclick="closeSubjectDetail()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors" title="Close">
+                            <i class="fa-solid fa-xmark text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2.5">Key Junior Secondary Exam Topics</span>
+                    <ul id="detail-topics-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <!-- Populated by JS -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Grouped Subjects Container -->
+            <div id="syllabus-grouped-container" class="flex flex-col gap-6">
+                <!-- Populated dynamically by JS -->
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: PRACTICE QUIZ ================= -->
+        <section id="view-quiz" class="hidden flex-col gap-6">
+            <!-- Subject Dropdown Selector & Timer Toggle -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
+                <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
+                    <label for="quiz-subject-select" class="text-xs font-semibold text-slate-500 shrink-0">Subject 科目：</label>
+                    <select id="quiz-subject-select" onchange="startQuiz(this.value)" class="flex-1 max-w-md px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+                        <!-- Populated by JS with grouped optgroups -->
+                    </select>
+                </div>
+
+                <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer select-none bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl">
+                    <input type="checkbox" id="timer-toggle" onchange="toggleQuizTimer(this.checked)" class="rounded text-indigo-600 focus:ring-indigo-500">
+                    <span>25s Timer</span>
+                    <span id="quiz-timer-display" class="hidden font-mono font-semibold text-indigo-600 ml-1">25s</span>
+                </label>
+            </div>
+
+            <!-- Spacious Question Card -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs">
+                <!-- Progress Header -->
+                <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
+                    <span id="quiz-topic-label" class="font-medium text-indigo-600">English Language</span>
+                    <span id="quiz-progress-text">Question 1 of 4</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-7">
+                    <div id="quiz-progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 25%"></div>
+                </div>
+
+                <!-- Question Stem -->
+                <div id="quiz-active-area">
+                    <h3 id="quiz-question-text" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed whitespace-pre-line mb-7">
+                        Loading question...
+                    </h3>
+
+                    <!-- 4 Clean Answer Buttons -->
+                    <div id="quiz-options-list" class="flex flex-col gap-3">
+                        <!-- Injected by JS -->
+                    </div>
+
+                    <!-- Clean Explanation & Common Mistake Note -->
+                    <div id="quiz-feedback-box" class="hidden mt-7 pt-6 border-t border-slate-100">
+                        <div id="quiz-feedback-header" class="font-semibold text-sm mb-2 flex items-center gap-2"></div>
+                        <p id="quiz-explanation-text" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line mb-4"></p>
+                        
+                        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200/80 text-xs sm:text-sm text-slate-700">
+                            <span class="font-semibold text-amber-900">Common Exam Mistake 常見錯誤：</span>
+                            <span id="quiz-mistake-text"></span>
+                        </div>
+
+                        <div class="mt-6 flex justify-end">
+                            <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors inline-flex items-center gap-2">
+                                <span>Next Question</span>
+                                <i class="fa-solid fa-arrow-right text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Clean Quiz Summary State -->
+                <div id="quiz-summary-area" class="hidden text-center py-8">
+                    <div class="w-12 h-12 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4 text-lg">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-1">Practice Complete</h3>
+                    <p id="quiz-summary-stats" class="text-sm text-slate-500 mb-6">You answered 3 out of 4 questions correctly.</p>
+                    <div class="flex items-center justify-center gap-3">
+                        <button onclick="restartCurrentQuiz()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">
+                            Practice Again
+                        </button>
+                        <button onclick="switchTab('syllabus')" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors">
+                            Back to Syllabus
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: MY NOTES & TIMER ================= -->
+        <section id="view-notes" class="hidden flex-col gap-6">
+            <!-- Minimalist Pomodoro Timer -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Study Timer</span>
+                    <div class="flex items-baseline gap-3 mt-1">
+                        <span id="pomo-time" class="text-3xl font-bold font-mono text-slate-900">25:00</span>
+                        <span id="pomo-mode-label" class="text-xs font-medium text-slate-500">Focus Session</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="setPomodoroDuration(25, 'Focus Session')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700">25m</button>
+                    <button onclick="setPomodoroDuration(5, 'Short Break')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700">5m</button>
+                    <button id="pomo-toggle-btn" onclick="togglePomodoro()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">
+                        Start
+                    </button>
+                    <button onclick="resetPomodoro()" class="px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 hover:bg-slate-50 text-slate-600">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Add Custom Flashcard / Question -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Custom Revision Questions</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Create your own exam questions to practice in the quiz tab.</p>
+                    </div>
+                    <button onclick="practiceCustomNotes()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition-colors">
+                        Practice My Notes →
+                    </button>
+                </div>
+
+                <form onsubmit="saveCustomNote(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Subject / Topic</label>
+                        <input type="text" id="note-subject" list="all-subjects-datalist" required placeholder="e.g., Form 2 Integrated Science, S3 Chemistry, Chinese History..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:border-indigo-500">
+                        <datalist id="all-subjects-datalist"></datalist>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Question</label>
+                        <textarea id="note-question" rows="2" required placeholder="Write your question here..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:border-indigo-500"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-emerald-700 mb-1">Correct Answer</label>
+                        <input type="text" id="note-opt0" required placeholder="Correct option" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-emerald-300 text-sm focus:bg-white focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Wrong Option 1</label>
+                        <input type="text" id="note-opt1" required placeholder="Distractor 1" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:border-indigo-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Wrong Option 2</label>
+                        <input type="text" id="note-opt2" required placeholder="Distractor 2" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:border-indigo-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Wrong Option 3</label>
+                        <input type="text" id="note-opt3" required placeholder="Distractor 3" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:border-indigo-500">
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Explanation (Optional)</label>
+                        <input type="text" id="note-exp" placeholder="Brief note explaining the answer" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:border-indigo-500">
+                    </div>
+
+                    <div class="sm:col-span-2 flex justify-end">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">
+                            Save Question
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Saved Notes List -->
+                <div class="mt-6 pt-5 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold text-slate-500">Saved Questions (<span id="saved-notes-total">0</span>)</span>
+                        <button onclick="clearAllNotes()" class="text-xs text-rose-600 hover:underline">Clear All</button>
+                    </div>
+                    <div id="saved-notes-list" class="flex flex-col gap-2.5">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // ==========================================
+        // 1. ALL JUNIOR SECONDARY (MIDDLE SCHOOL S1–S3) SUBJECTS CATALOG
+        // ==========================================
+        const MIDDLE_SCHOOL_SUBJECTS = [
+            // --- CORE LANGUAGES & MATHEMATICS ---
+            {
+                key: 'chinese',
+                category: 'Core Languages & Maths',
+                title: '中國語文 (Chinese Language)',
+                papers: '校內期中及期終試：卷一閱讀理解 (40%) • 卷二寫作能力 (40%) • 聆聽及說話評估 (20%)',
+                topicsByForm: {
+                    S1: [
+                        '記敘文與描寫文閱讀：人物描寫（肖像、語言、行動、心理）及順敘、倒敘手法',
+                        '文言文入門：常見文言實詞、虛詞（「之、其、而、以、於」）與古文斷句',
+                        '基礎修辭手法辨析：比喻（明喻、暗喻、借喻）、擬人、排比、誇張、反復',
+                        '實用文及命題寫作：書信、啟事、週記及記人敘事文結構'
+                    ],
+                    S2: [
+                        '抒情文與說明文閱讀：借景抒情、託物言志及說明方法（舉例子、作比較、列數字）',
+                        '唐詩宋詞與經典文言文：《愛蓮說》《桃花源記》《木蘭辭》等篇章賞析',
+                        '進階修辭與句式：對偶、借代、設問、反問及文言判斷句、倒裝句',
+                        '寫作訓練：借事抒情散文、演講辭及專題報告寫作'
+                    ],
+                    S3: [
+                        '議論文閱讀與論證分析：中心論點、論據類型（事實論據、道理論據）及論證方法（舉例、對比、比喻、引用）',
+                        '文言文深度閱讀：詞類活用（使動、意動）、一詞多義及史傳散文選讀',
+                        '現代文學與新詩賞析：意象營造、篇章結構及作者思想感情歸納',
+                        '寫作訓練：議論文立論駁論、評論及建議書寫作（銜接高中課程）'
+                    ]
+                }
+            },
+            {
+                key: 'english',
+                category: 'Core Languages & Maths',
+                title: 'English Language (英國語文)',
+                papers: 'School Term Exam: Paper 1 Reading & Usage (35%) • Paper 2 Writing (25%) • Paper 3 Listening (25%) • Paper 4 Speaking (15%)',
+                topicsByForm: {
+                    S1: [
+                        'Grammar Essentials: Simple Present, Present Continuous, Simple Past, Past Continuous & Future Forms',
+                        'Parts of Speech, Articles, Countable/Uncountable Nouns, Prepositions & Adjectives (-ed vs -ing)',
+                        'Reading Comprehension: Skimming, Scanning, Reference Words & Vocabulary in Context',
+                        'Writing & Speaking: Personal Emails, Blog Entries, Story Writing & Picture Description'
+                    ],
+                    S2: [
+                        'Intermediate Grammar: Present Perfect vs Simple Past, Past Perfect, Type 0/1/2 Conditionals & Passive Voice',
+                        'Connectives of Reason, Result & Contrast (although, despite, however, therefore) & Defining Relative Clauses',
+                        'Reading Comprehension: Identifying Main Ideas, Writer’s Attitude & Summary Cloze',
+                        'Writing & Speaking: Formal Letters of Complaint, Speeches, Book/Film Reviews & Group Discussion'
+                    ],
+                    S3: [
+                        'Upper-Junior Grammar: Type 3 & Mixed Conditionals, Reported Speech, Gerunds vs Infinitives & Participle Clauses',
+                        'Non-defining Relative Clauses, Inversion Basics & Phrasal Verbs for Academic Writing',
+                        'Reading Comprehension: Inference Skills, Figurative Language, Tone & Integrated Data-File Tasks',
+                        'Writing & Speaking: Argumentative Essays, Proposals, Articles & Individual Presentation'
+                    ]
+                }
+            },
+            {
+                key: 'maths',
+                category: 'Core Languages & Maths',
+                title: 'Mathematics (數學)',
+                papers: 'School Term Exam: Paper 1 Conventional Questions (60%) • Paper 2 Multiple-Choice Questions (40%)',
+                topicsByForm: {
+                    S1: [
+                        'Directed Numbers, Basic Algebra, Linear Equations in One Unknown & Algebraic Sequences',
+                        'Percentages (Discount, Profit & Loss, Simple Interest), Estimation & Approximation',
+                        'Introduction to Geometry: Angles, Parallel Lines, Triangles, Polygons & Symmetry',
+                        'Areas & Volumes of Prisms, Rectangular Coordinate System & Statistical Diagrams (Bar, Pie, Stem-and-Leaf)'
+                    ],
+                    S2: [
+                        'Rate & Ratio, Identities (Difference of Two Squares, Perfect Squares) & Factorisation of Polynomials',
+                        'Algebraic Fractions, Formulas & Simultaneous Linear Equations in Two Unknowns',
+                        'Approximation & Errors (Absolute, Relative & Percentage Error), Laws of Integral Indices & Scientific Notation',
+                        'Pythagoras’ Theorem, Angles in Triangles/Polygons, Introduction to Trigonometry & Areas/Volumes of Cylinders'
+                    ],
+                    S3: [
+                        'Laws of Indices (Rational/Negative), Linear Inequalities in One Unknown & Percentages (Compound Interest, Tax)',
+                        'Deductive Geometry: Congruent & Similar Triangles, Quadrilaterals & Centres of a Triangle',
+                        'Coordinate Geometry of Straight Lines (Distance, Slope, Mid-point, Parallel & Perpendicular Lines)',
+                        'Applications of Trigonometry (Gradient, Angles of Elevation/Depression, Bearings), 3D Mensuration (Pyramids, Cones, Spheres) & Probability'
+                    ]
+                }
+            },
+            {
+                key: 'putonghua',
+                category: 'Core Languages & Maths',
+                title: 'Putonghua (普通話)',
+                papers: '校內評估：聆聽理解 (40%) • 拼音與譯寫筆試 (30%) • 朗讀及口語表達 (30%)',
+                topicsByForm: {
+                    S1: ['聲母、韻母及四聲調值辨析（平翹舌音 z/c/s 與 zh/ch/sh、前後鼻音）', '《漢語拼音方案》拼寫規則（y/w 隔音規則、ü 省寫規則）', '日常校園生活會話與粵普詞彙對照'],
+                    S2: ['變調規律（「一」「不」變調、上聲連續變調）與輕聲、兒化韻辨讀', '粵普語法差異辨析（量詞、詞序及常見方言詞替換）', '短文朗讀停連、重音及兩分鐘命題說話訓練'],
+                    S3: ['多音多義字在語境中的正確讀音與辨析', '綜合聆聽理解與普通話語段譯寫', '專題匯報與小組討論表達技巧']
+                }
+            },
+
+            // --- JUNIOR SCIENCES (S1-S2 INTEGRATED SCIENCE & S3 SEPARATE SCIENCES) ---
+            {
+                key: 'science',
+                category: 'Junior Sciences',
+                title: 'Integrated Science (綜合科學 S1–S2)',
+                papers: 'School Science Exam: Section A MCQs (30%) • Section B Structured Questions (55%) • Practical Assessment (15%)',
+                topicsByForm: {
+                    S1: [
+                        'Introducing Science: Laboratory Safety, Bunsen Burner & Scientific Investigation (Fair Tests)',
+                        'Water: States of Matter, Water Cycle, Purification (Filtration, Distillation) & Water Conservation',
+                        'Looking at Living Things: Classification of Plants & Animals, Vertebrates vs Invertebrates & Biodiversity',
+                        'Cells, Human Reproduction & Heredity: Animal vs Plant Cells, Microscope Skills & Puberty',
+                        'Energy & Matter as Particles: Energy Conversion, Efficiency, Particle Theory, Density & Thermal Expansion'
+                    ],
+                    S2: [
+                        'Living Things and Air: Photosynthesis, Respiration, Gas Exchange in Humans & Smoking/Air Pollution',
+                        'Making Use of Electricity: Conductors/Insulators, Series & Parallel Circuits, Voltage, Current, Resistance & Domestic Safety',
+                        'Common Acids and Alkalis: Indicators (Litmus, Universal Indicator), pH Scale, Neutralisation & Acid Rain',
+                        'Sensing the Environment: Structure of the Human Eye & Ear, Sense of Smell/Taste/Touch & Brain Coordination',
+                        'Force and Motion: Speed, Distance-Time Graphs, Balanced/Unbalanced Forces, Friction, Gravity & Space Flight'
+                    ],
+                    S3: [
+                        'S3 Integrated Science / Transition Modules: Metals & Materials, Light & Colours, Food & Humans',
+                        'Scientific Investigation & Experimental Design (Independent, Dependent & Controlled Variables)',
+                        'Data Analysis, Graph Plotting & Lab Apparatus Precision'
+                    ]
+                }
+            },
+            {
+                key: 's3_physics',
+                category: 'Junior Sciences',
+                title: 'S3 Physics (中三物理)',
+                papers: 'S3 Term Exam: Multiple-Choice & Structured Calculation Questions',
+                topicsByForm: {
+                    S1: ['Foundation Forces, Light Rays & Energy Transfer (covered within S1 Integrated Science)'],
+                    S2: ['Electric Circuits, Speed & Forces (covered within S2 Integrated Science)'],
+                    S3: [
+                        'Optics & Light: Laws of Reflection, Plane Mirrors, Refraction (Snell’s Law), Total Internal Reflection & Convex/Concave Lenses',
+                        'Heat & Transfer Processes: Temperature, Thermometers, Conduction, Convection & Radiation',
+                        'Mechanics Foundation: Scalar vs Vector Quantities, Displacement, Velocity, Acceleration & Uniform Motion Equations'
+                    ]
+                }
+            },
+            {
+                key: 's3_chemistry',
+                category: 'Junior Sciences',
+                title: 'S3 Chemistry (中三化學)',
+                papers: 'S3 Term Exam: Multiple-Choice, Chemical Equations & Structured Questions',
+                topicsByForm: {
+                    S1: ['States of Matter, Water Purification & Particle Model (covered within S1 Integrated Science)'],
+                    S2: ['Acids, Alkalis, pH Scale & Neutralisation (covered within S2 Integrated Science)'],
+                    S3: [
+                        'Planet Earth & Atmosphere: Composition of Air, Fractional Distillation of Liquid Air, Sea Water (Electrolysis & Crystallisation) & Rocks/Minerals',
+                        'Atomic Structure & Periodic Table: Protons, Neutrons, Electrons, Isotopes, Electronic Arrangement & Group I, VII, 0 Properties',
+                        'Chemical Bonding & Metals: Ionic Bonding, Covalent Bonding, Metallic Bonding & Reactivity Series of Metals'
+                    ]
+                }
+            },
+            {
+                key: 's3_biology',
+                category: 'Junior Sciences',
+                title: 'S3 Biology (中三生物)',
+                papers: 'S3 Term Exam: Multiple-Choice, Diagram Labelling & Data-Based Questions',
+                topicsByForm: {
+                    S1: ['Cell Structure, Microscope & Biodiversity (covered within S1 Integrated Science)'],
+                    S2: ['Photosynthesis, Respiration & Sense Organs (covered within S2 Integrated Science)'],
+                    S3: [
+                        'Food and Humans: Carbohydrates, Lipids, Proteins, Vitamins, Minerals, Food Tests (Benedict’s, Iodine, DCPIP) & Balanced Diet',
+                        'Digestive System & Enzymes: Alimentary Canal, Mechanical & Chemical Digestion, Enzyme Action & Absorption in Villi',
+                        'Cellular Organisation & Diffusion/Osmosis: Prokaryotic vs Eukaryotic Cells, Fluid Mosaic Model & Active Transport'
+                    ]
+                }
+            },
+
+            // --- HUMANITIES & CITIZENSHIP ---
+            {
+                key: 'ces',
+                category: 'Humanities & Citizenship',
+                title: 'Citizenship, Economics & Society (公民、經濟與社會科)',
+                papers: 'School Assessment: Multiple-Choice, Case Studies & Data-Response Questions',
+                topicsByForm: {
+                    S1: [
+                        'Self-Understanding & Life Skills: Self-Esteem, Emotion Management, Interpersonal Relationships & Media Literacy',
+                        'Rights and Duties of Citizens: Rule of Law, 《憲法》與《基本法》關係及香港居民的基本權利與義務',
+                        'Personal Financial Management: Needs vs Wants, Budgeting, Saving & Responsible Consumption'
+                    ],
+                    S2: [
+                        'Governance of the HKSAR: 「一國兩制」方針、香港特區政治體制及維護國家安全的重要性',
+                        'Economic Performance & Human Resources: Hong Kong’s Economic Structure, Labour Market & Career Planning',
+                        'Public Finance & Taxation: Government Revenue, Public Expenditure & Social Welfare in Hong Kong'
+                    ],
+                    S3: [
+                        'National Development & Global Economy: 國家改革開放成就、粵港澳大灣區發展機遇與「一帶一路」倡議',
+                        'International Finance & Trade: Role of Hong Kong as an International Financial Centre & Globalisation',
+                        'Sustainable Development & Environmental Protection: Carbon Neutrality & Green Living'
+                    ]
+                }
+            },
+            {
+                key: 'chinese_history',
+                category: 'Humanities & Citizenship',
+                title: 'Chinese History (中國歷史)',
+                papers: '校內考試：選擇題、歷史資料題及論述問答題',
+                topicsByForm: {
+                    S1: [
+                        '史前至夏商周：中華文明起源、西周分封制與禮樂制度、春秋戰國變法與百家爭鳴',
+                        '秦漢統一與治亂：秦始皇中央集權措施、漢武帝文治武功與絲綢之路開通',
+                        '魏晉南北朝：三國鼎立、五胡內遷、北魏孝文帝漢化改革與江南經濟開發'
+                    ],
+                    S2: [
+                        '隋唐盛世與變亂：隋代大運河與科舉制創立、貞觀之治、開元盛世、安史之亂與唐代中外文化交流',
+                        '宋元興亡：北宋重文輕武與王安石變法、南宋偏安與經濟重心南移、元朝行省制度與四大發明西傳',
+                        '明清君主集權：明太祖廢相設內閣、鄭和下西洋、清初高壓與懷柔政策及閉關鎖國'
+                    ],
+                    S3: [
+                        '晚清外患與自強：兩次鴉片戰爭與香港割讓、太平天國、洋務運動、甲午戰爭與戊戌維新',
+                        '辛亥革命與民國初年：孫中山革命運動、辛亥革命、五四運動與國共合作北伐',
+                        '抗日戰爭至當代中國：九一八事變、八年抗戰、中華人民共和國成立、改革開放與香港回歸祖國'
+                    ]
+                }
+            },
+            {
+                key: 'history',
+                category: 'Humanities & Citizenship',
+                title: 'World History (世界歷史)',
+                papers: 'School Exam: Multiple-Choice, Source-Based Questions & Structured Essays',
+                topicsByForm: {
+                    S1: [
+                        'Introduction to Historical Study: Chronology, Primary vs Secondary Sources & Historical Evidence',
+                        'Ancient Civilisations: Fertile Crescent (Mesopotamia), Ancient Egypt, Ancient Greece & Ancient Rome',
+                        'Early Hong Kong History: Archaeological Heritage & Rural Clans in the New Territories'
+                    ],
+                    S2: [
+                        'Medieval Europe: Feudalism, The Christian Church, Crusades & Decline of Feudal Society',
+                        'The Renaissance, Reformation & Voyages of Discovery (14th–17th Centuries)',
+                        'The Industrial Revolution, French Revolution & Growth of Hong Kong in the 19th Century'
+                    ],
+                    S3: [
+                        'International Conflicts in the 20th Century: Causes & Impact of the First World War (WWI)',
+                        'Rise of Totalitarianism (Fascism, Nazism, Militarism) & The Second World War (WWII)',
+                        'The Cold War (USA vs USSR) & Post-War Transformation of Modern Hong Kong'
+                    ]
+                }
+            },
+            {
+                key: 'geography',
+                category: 'Humanities & Citizenship',
+                title: 'Geography (地理)',
+                papers: 'School Exam: Map Reading Skills, Data-Response & Fieldwork Questions',
+                topicsByForm: {
+                    S1: [
+                        'Map Reading Skills I: Continents & Oceans, Latitudes & Longitudes, Conventional Signs, 4-Figure & 6-Figure Grid References',
+                        'Using Urban Space Wisely: Urban Land Use in Hong Kong, Urban Decay, Urban Renewal & Northern Metropolis',
+                        'Scramble for Energy: Fossil Fuels, Renewable Energy & Nuclear Power'
+                    ],
+                    S2: [
+                        'Map Reading Skills II: Scale & Distance Calculation, Straight-Line & Curved-Line Measurement & Whole-Circle Bearings',
+                        'Oceans in Trouble: Marine Ecosystems, Overfishing, Marine Pollution & Conservation',
+                        'Taming the Sand / Water Troubles: Flooding & Drought in China, Three Gorges Dam & South-North Water Transfer'
+                    ],
+                    S3: [
+                        'Map Reading Skills III: Contour Lines, Relief Features (Spur, Valley, Ridge, Cliff), Cross-Sections & Gradient Calculation',
+                        'Living with Natural Hazards: Plate Tectonics, Earthquakes, Volcanic Eruptions, Typhoons & Landslides in Hong Kong',
+                        'Changing Climate, Changing Environments & Global Food Supply'
+                    ]
+                }
+            },
+
+            // --- TECH, ARTS & PRACTICAL SUBJECTS ---
+            {
+                key: 'ict',
+                category: 'Tech, Arts & Practical',
+                title: 'Computer Literacy / ICT (普通電腦科)',
+                papers: 'Practical Coding / Office Assessment & Theory Quiz',
+                topicsByForm: {
+                    S1: ['Computer Hardware, Input/Output/Storage Devices & Operating Systems', 'Office Productivity (Word Processing, Spreadsheets Formulas & Presentations)', 'Block-Based Programming (Scratch / Micro:bit) & Online Safety'],
+                    S2: ['Data Representation: Binary & Denary Conversion, ASCII & File Sizes (Bit, Byte, KB, MB, GB)', 'Introduction to Python Programming: Variables, Input/Output, If-Else Selection & Loops', 'Computer Networks, Wi-Fi, Cloud Computing & Cybersecurity'],
+                    S3: ['Python Algorithms: Lists/Arrays, Functions, Linear Search & Flowchart Tracing', 'Artificial Intelligence (AI) Concepts, Big Data & Digital Ethics', 'Web Design Basics (HTML/CSS) & Database Tables']
+                }
+            },
+            {
+                key: 'tl',
+                category: 'Tech, Arts & Practical',
+                title: 'Technology & Living (科技與生活)',
+                papers: 'Practical Cooking / Design Task & Written Theory Test',
+                topicsByForm: {
+                    S1: ['Kitchen Safety, Hygiene, Basic Cooking Methods & Food Pyramid', 'Textile Fibres, Hand Sewing Stitches & Basic Garment Care'],
+                    S2: ['Macronutrients & Micronutrients, Meal Planning for Adolescents & Food Labels', 'Fashion Design Elements, Colour Coordination & Sustainable Clothing'],
+                    S3: ['Diet-Related Health Issues, Food Preservation & Smart Consumer Choices', 'Product Design Process, Ergonomics & Eco-Friendly Materials']
+                }
+            },
+            {
+                key: 'visual_arts',
+                category: 'Tech, Arts & Practical',
+                title: 'Visual Arts (視覺藝術)',
+                papers: 'Studio Artwork Portfolio & Art Appreciation Quiz',
+                topicsByForm: {
+                    S1: ['Visual Elements: Line, Shape, Form, Colour Wheel (Primary, Secondary, Complementary), Texture & Space', 'One-Point Perspective Drawing & Still Life Sketching'],
+                    S2: ['Principles of Design: Balance, Contrast, Rhythm, Proportion & Emphasis', 'Chinese Ink Painting (國畫) & Western Renaissance / Impressionist Art Appreciation'],
+                    S3: ['Graphic Design, Poster Typography & Mixed Media Creation', 'Contemporary Hong Kong Art, Public Art & Formal Art Criticism']
+                }
+            },
+            {
+                key: 'music',
+                category: 'Tech, Arts & Practical',
+                title: 'Music (音樂)',
+                papers: 'Listening Test, Music Theory & Practical Instrument / Singing Assessment',
+                topicsByForm: {
+                    S1: ['Staff Notation (Treble & Bass Clef), Note Values, Time Signatures & Major Scales (C, G, F Major)', 'Instruments of the Western Symphony Orchestra & Singing Techniques'],
+                    S2: ['Intervals, Triads, Minor Scales & Musical Texture (Monophonic, Homophonic, Polyphonic)', 'Chinese Folk Songs & Traditional Chinese Musical Instruments (吹管、拉弦、彈撥、打擊)'],
+                    S3: ['Musical Forms (Binary, Ternary, Rondo, Theme & Variations)', 'Cantonese Opera (粵劇) Basics, Film Music & Ensemble Performance']
+                }
+            },
+            {
+                key: 'pe',
+                category: 'Tech, Arts & Practical',
+                title: 'Physical Education (體育)',
+                papers: 'Physical Fitness Test, Ball/Athletics Skill Assessment & Sports Theory Quiz',
+                topicsByForm: {
+                    S1: ['Physical Fitness Components (Cardiorespiratory Endurance, Muscular Strength, Flexibility) & Warm-Up/Cool-Down', 'Rules & Basic Skills of Athletics, Basketball, Volleyball & Badminton'],
+                    S2: ['FITT Training Principle, Aerobic vs Anaerobic Exercise & Sports Injury Prevention (RICE)', 'Team Tactics & Officiating Rules in Football, Handball & Table Tennis'],
+                    S3: ['Balanced Nutrition for Athletes, Hydration & Stress Management through Exercise', 'Olympic Movement, Sportsmanship & Hong Kong Elite Sports Development']
+                }
+            }
+        ];
+
+        // ==========================================
+        // 2. COMPREHENSIVE 18-DISTRICT HONG KONG SECONDARY / MIDDLE SCHOOLS DIRECTORY (450+ SCHOOLS)
+        // ==========================================
+        const CURATED_HK_SCHOOLS = [
+            // --- YUEN LONG 元朗區 ---
+            { id: 'luac', code: 'LUAC', nameEn: 'Lutheran Academy', nameZh: '基督教香港信義會宏信書院', district: 'Yuen Long', type: 'DSS', moi: 'EMI', track: 'EMI • DSS Through-train (MYP / Junior Secondary)' },
+            { id: 'ylmass', code: 'YLMASS', nameEn: 'Yuen Long Merchants Association Secondary School', nameZh: '元朗商會中學', district: 'Yuen Long', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'nlys', code: 'NLYS', nameEn: 'N.T. Heung Yee Kuk Yuen Long District Secondary School', nameZh: '新界鄉議局元朗區中學', district: 'Yuen Long', type: 'Gov', moi: 'EMI', track: 'EMI • Government Band 1' },
+            { id: 'skhbpss', code: 'SKHBPSS', nameEn: 'S.K.H. Bishop Baker Secondary School', nameZh: '聖公會白約翰會督中學', district: 'Yuen Long', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'ccckyc', code: 'CCCKYC', nameEn: 'CCC Kei Yuen College', nameZh: '中華基督教會基元中學', district: 'Yuen Long', type: 'Aided', moi: 'EMI', track: 'EMI • Aided' },
+            { id: 'cccklc', code: 'CCCKLC', nameEn: 'CCC Kei Long College', nameZh: '中華基督教會基朗中學', district: 'Yuen Long', type: 'Aided', moi: 'EMI', track: 'EMI • Aided' },
+            { id: 'ylpss', code: 'YLPSS', nameEn: 'Yuen Long Public Secondary School', nameZh: '元朗公立中學', district: 'Yuen Long', type: 'Gov', moi: 'CMI/EMI', track: 'Government Secondary' },
+            { id: 'twghlwc', code: 'TWGHLWC', nameEn: 'TWGHs Lo Kon Ting Memorial College', nameZh: '東華三院盧幹庭紀念中學', district: 'Yuen Long', type: 'Aided', moi: 'EMI', track: 'EMI • Aided' },
+            { id: 'plkpkc', code: 'PLKPKC', nameEn: 'Po Leung Kuk Pak Kau College', nameZh: '保良局百周年李兆忠紀念中學／保良局羅氏信託學校', district: 'Yuen Long', type: 'DSS', moi: 'EMI', track: 'EMI • DSS' },
+            { id: 'tccss', code: 'TCCSS', nameEn: 'Tin Shui Wai Methodist College', nameZh: '天水圍循道衞理中學', district: 'Yuen Long', type: 'Aided', moi: 'CMI/EMI', track: 'Aided Secondary' },
+            { id: 'qesosa', code: 'QESOSA', nameEn: 'Queen Elizabeth School Old Students’ Association Secondary School', nameZh: '伊利沙伯中學舊生會中學', district: 'Yuen Long', type: 'Aided', moi: 'EMI', track: 'EMI • Aided' },
+            { id: 'jckhc', code: 'JCKHC', nameEn: 'Jockey Club Ti-I College (Yuen Long / Tin Shui Wai Feeder)', nameZh: '香港青年協會李兆基書院', district: 'Yuen Long', type: 'DSS', moi: 'EMI', track: 'EMI • DSS Band 1' },
+            { id: 'sfxc', code: 'SFXC-YL', nameEn: 'Shun Tak Fraternal Association Yung Yau College', nameZh: '順德聯誼總會翁祐中學', district: 'Yuen Long', type: 'Aided', moi: 'CMI/EMI', track: 'Aided Secondary' },
+
+            // --- CENTRAL & WESTERN 中西區 ---
+            { id: 'spcc', code: 'SPCC', nameEn: "St. Paul's Co-educational College", nameZh: '聖保羅男女中學', district: 'Central & Western', type: 'DSS', moi: 'EMI', track: 'EMI • DSS Band 1' },
+            { id: 'spc', code: 'SPC', nameEn: "St. Paul's College", nameZh: '聖保羅書院', district: 'Central & Western', type: 'DSS', moi: 'EMI', track: 'EMI • DSS Band 1' },
+            { id: 'sjc', code: 'SJC', nameEn: "St. Joseph's College", nameZh: '聖若瑟書院', district: 'Central & Western', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'kc', code: 'KC', nameEn: "King's College", nameZh: '英皇書院', district: 'Central & Western', type: 'Gov', moi: 'EMI', track: 'EMI • Government Band 1' },
+            { id: 'ywgs', code: 'YWGS', nameEn: "Ying Wa Girls' School", nameZh: '英華女學校', district: 'Central & Western', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'ststephen', code: 'SSGC', nameEn: "St. Stephen's Girls' College", nameZh: '聖士提反女子中學', district: 'Central & Western', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'shcc', code: 'SHCC', nameEn: 'Sacred Heart Canossian College', nameZh: '嘉諾撒聖心書院', district: 'Central & Western', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'stclare', code: 'SCGS', nameEn: "St. Clare's Girls' School", nameZh: '聖嘉勒女書院', district: 'Central & Western', type: 'Aided', moi: 'EMI', track: 'EMI • Aided' },
+            { id: 'raimondi', code: 'RC', nameEn: 'Raimondi College', nameZh: '高主教書院', district: 'Central & Western', type: 'Aided', moi: 'EMI', track: 'EMI • Aided' },
+
+            // --- WAN CHAI 灣仔區 ---
+            { id: 'qc', code: 'QC', nameEn: "Queen's College", nameZh: '皇仁書院', district: 'Wan Chai', type: 'Gov', moi: 'EMI', track: 'EMI • Government Band 1' },
+            { id: 'wyhk', code: 'WYHK', nameEn: 'Wah Yan College, Hong Kong', nameZh: '香港華仁書院', district: 'Wan Chai', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'spcs', code: 'SPCS', nameEn: "St. Paul's Convent School", nameZh: '聖保祿學校', district: 'Wan Chai', type: 'DSS', moi: 'EMI', track: 'EMI • DSS Band 1' },
+            { id: 'spss', code: 'SPSS', nameEn: "St. Paul's Secondary School", nameZh: '聖保祿中學', district: 'Wan Chai', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'mcs_hk', code: 'MCS-HK', nameEn: 'Marymount Secondary School', nameZh: '瑪利曼中學', district: 'Wan Chai', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'sfxc_hk', code: 'SFXC', nameEn: 'St. Francis’ Canossian College', nameZh: '嘉諾撒聖方濟各書院', district: 'Wan Chai', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'hktl', code: 'HKTL', nameEn: 'Hong Kong True Light College', nameZh: '香港真光中學', district: 'Wan Chai', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'rc_wc', code: 'RC-WC', nameEn: 'Rosaryhill Secondary School', nameZh: '玫瑰崗中學', district: 'Wan Chai', type: 'Aided', moi: 'EMI', track: 'EMI • Aided' },
+            { id: 'tangshiu', code: 'TSK', nameEn: 'Tang Shiu Kin Victoria Government Secondary School', nameZh: '鄧肇堅維多利亞官立中學', district: 'Wan Chai', type: 'Gov', moi: 'CMI/EMI', track: 'Government Secondary' },
+
+            // --- EASTERN 東區 ---
+            { id: 'bpts', code: 'BPTS', nameEn: 'Belilios Public School', nameZh: '庇理羅士女子中學', district: 'Eastern', type: 'Gov', moi: 'EMI', track: 'EMI • Government Band 1' },
+            { id: 'stmark', code: 'SMS', nameEn: "St. Mark's School", nameZh: '聖馬可中學', district: 'Eastern', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'cheungchuk', code: 'CCSC', nameEn: 'Cheung Chuk Shan College', nameZh: '張祝珊英文中學', district: 'Eastern', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'clementi', code: 'CSS', nameEn: 'Clementi Secondary School', nameZh: '金文泰中學', district: 'Eastern', type: 'Gov', moi: 'CMI/EMI', track: 'Government Band 1' },
+            { id: 'canossac', code: 'CC', nameEn: 'Canossa College', nameZh: '嘉諾撒書院', district: 'Eastern', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'hkcwcc', code: 'HKCWCC', nameEn: 'Hong Kong Chinese Women’s Club College', nameZh: '香港中國婦女會中學', district: 'Eastern', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'shaukeiwan', code: 'SGSS', nameEn: 'Shau Kei Wan Government Secondary School', nameZh: '筲箕灣官立中學', district: 'Eastern', type: 'Gov', moi: 'EMI', track: 'EMI • Government Band 1' },
+            { id: 'kiangsu', code: 'KCCNP', nameEn: 'Kiangsu-Chekiang College (North Point)', nameZh: '蘇浙公學', district: 'Eastern', type: 'DSS', moi: 'EMI/CMI', track: 'DSS Secondary' },
+            { id: 'pui_kiu', code: 'PKMS', nameEn: 'Pui Kiu Middle School', nameZh: '培僑中學', district: 'Eastern', type: 'DSS', moi: 'CMI/EMI', track: 'DSS Secondary' },
+
+            // --- SOUTHERN 南區 ---
+            { id: 'ststephen_s', code: 'SSC', nameEn: "St. Stephen's College", nameZh: '聖士提反書院', district: 'Southern', type: 'DSS', moi: 'EMI', track: 'EMI • DSS Band 1' },
+            { id: 'stpeter', code: 'SPSS-S', nameEn: 'St. Peter’s Secondary School', nameZh: '聖伯多祿中學', district: 'Southern', type: 'Aided', moi: 'CMI/EMI', track: 'Aided Secondary' },
+            { id: 'ab_tech', code: 'ATSS', nameEn: 'Aberdeen Technical School', nameZh: '香港仔工業學校', district: 'Southern', type: 'Aided', moi: 'CMI/EMI', track: 'Aided Secondary' },
+            { id: 'pui_tak', code: 'PTCC', nameEn: 'Pui Tak Canossian College', nameZh: '嘉諾撒培德書院', district: 'Southern', type: 'Aided', moi: 'CMI/EMI', track: 'Aided Secondary' },
+            { id: 'hkuga', code: 'HKUGAC', nameEn: 'HKUGA College', nameZh: '港大同學會書院', district: 'Southern', type: 'DSS', moi: 'EMI', track: 'EMI • DSS Band 1' },
+            { id: 'isf', code: 'ISF', nameEn: 'The Independent Schools Foundation Academy', nameZh: '弘立書院', district: 'Southern', type: 'Private', moi: 'EMI/Putonghua', track: 'Bilingual IB MYP' },
+
+            // --- YAU TSIM MONG 油尖旺區 ---
+            { id: 'dgs', code: 'DGS', nameEn: "Diocesan Girls' School", nameZh: '拔萃女書院', district: 'Yau Tsim Mong', type: 'DSS', moi: 'EMI', track: 'EMI • DSS Band 1' },
+            { id: 'wyk', code: 'WYK', nameEn: 'Wah Yan College, Kowloon', nameZh: '九龍華仁書院', district: 'Yau Tsim Mong', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'qes', code: 'QES', nameEn: 'Queen Elizabeth School', nameZh: '伊利沙伯中學', district: 'Yau Tsim Mong', type: 'Gov', moi: 'EMI', track: 'EMI • Government Band 1' },
+            { id: 'smcc', code: 'SMCC', nameEn: "St. Mary's Canossian College", nameZh: '嘉諾撒聖瑪利書院', district: 'Yau Tsim Mong', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'sfxc_kln', code: 'SFXC-K', nameEn: "St. Francis Xavier's College", nameZh: '聖芳濟書院', district: 'Yau Tsim Mong', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'ktls', code: 'KTLS', nameEn: 'Kowloon True Light School (Yau Tsim Mong / Kowloon Tong)', nameZh: '真光女書院', district: 'Yau Tsim Mong', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'cccmwc', code: 'CCCMWC', nameEn: 'CCC Ming Kei College', nameZh: '中華基督教會銘基書院', district: 'Yau Tsim Mong', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+
+            // --- SHAM SHUI PO 深水埗區 ---
+            { id: 'ywc', code: 'YWC', nameEn: 'Ying Wa College', nameZh: '英華書院', district: 'Sham Shui Po', type: 'DSS', moi: 'EMI', track: 'EMI • DSS Band 1' },
+            { id: 'stfa_ssp', code: 'STFA-LSC', nameEn: 'St. Margaret’s Co-educational English Secondary and Primary School', nameZh: '聖瑪加利男女英文中小學', district: 'Sham Shui Po', type: 'DSS', moi: 'EMI', track: 'EMI • DSS' },
+            { id: 'plk_choi', code: 'PLKCKY', nameEn: 'Po Leung Kuk Choi Kai Yau School', nameZh: '保良局蔡繼有學校', district: 'Sham Shui Po', type: 'Private', moi: 'EMI/Putonghua', track: 'Bilingual Through-train' },
+            { id: 'htc', code: 'HTC', nameEn: 'Holy Trinity College', nameZh: '寶血會上智英文書院', district: 'Sham Shui Po', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'cma', code: 'CMASS', nameEn: 'CMA Secondary School', nameZh: '廠商會中學', district: 'Sham Shui Po', type: 'Aided', moi: 'CMI/EMI', track: 'Aided Secondary' },
+            { id: 'ckc', code: 'CKC', nameEn: 'Cheung Sha Wan Catholic Secondary School', nameZh: '長沙灣天主教英文中學', district: 'Sham Shui Po', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'tkmc', code: 'TKMC', nameEn: 'Tak Nga Secondary School', nameZh: '德雅中學', district: 'Sham Shui Po', type: 'Aided', moi: 'EMI', track: 'EMI • Aided' },
+
+            // --- KOWLOON CITY 九龍城區 ---
+            { id: 'dbs', code: 'DBS', nameEn: "Diocesan Boys' School", nameZh: '拔萃男書院', district: 'Kowloon City', type: 'DSS', moi: 'EMI', track: 'EMI • DSS Band 1' },
+            { id: 'lsc', code: 'LSC', nameEn: 'La Salle College', nameZh: '喇沙書院', district: 'Kowloon City', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'mcs', code: 'MCS', nameEn: 'Maryknoll Convent School (Secondary Section)', nameZh: '瑪利諾修院學校（中學部）', district: 'Kowloon City', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'hy', code: 'HY', nameEn: 'Heep Yunn School', nameZh: '協恩中學', district: 'Kowloon City', type: 'DSS', moi: 'EMI', track: 'EMI • DSS Band 1' },
+            { id: 'puiching', code: 'PCMS', nameEn: 'Pui Ching Middle School', nameZh: '香港培正中學', district: 'Kowloon City', type: 'Aided', moi: 'CMI/EMI', track: 'Aided Band 1' },
+            { id: 'munsang', code: 'MSC', nameEn: 'Munsang College', nameZh: '民生書院', district: 'Kowloon City', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'waichow', code: 'WYC-KC', nameEn: 'Wa Ying College', nameZh: '華英中學', district: 'Kowloon City', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'kltl', code: 'KLTL', nameEn: 'Kowloon True Light School', nameZh: '九龍真光中學', district: 'Kowloon City', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'ccchc', code: 'CCCHC', nameEn: 'CCC Heep Woh College', nameZh: '中華基督教會協和書院', district: 'Kowloon City', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'carmel', code: 'CSS-KC', nameEn: 'Carmel Secondary School', nameZh: '迦密中學', district: 'Kowloon City', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'stteresa', code: 'STSS', nameEn: 'St. Teresa Secondary School', nameZh: '德蘭中學', district: 'Kowloon City', type: 'Aided', moi: 'EMI', track: 'EMI • Aided' },
+
+            // --- WONG TAI SIN 黃大仙區 ---
+            { id: 'ghs', code: 'GHS', nameEn: 'Good Hope School', nameZh: '德望學校', district: 'Wong Tai Sin', type: 'DSS', moi: 'EMI', track: 'EMI • DSS Band 1' },
+            { id: 'plkno1', code: 'PLK1', nameEn: 'Po Leung Kuk No.1 W.H. Cheung College', nameZh: '保良局第一張永慶中學', district: 'Wong Tai Sin', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'ccchwc', code: 'CCCHWC', nameEn: 'CCC Kei Heep Secondary School', nameZh: '中華基督教會基協中學', district: 'Wong Tai Sin', type: 'Aided', moi: 'CMI/EMI', track: 'Aided Secondary' },
+            { id: 'hohow', code: 'HHC', nameEn: 'Ho Lap College (Sponsored by Sik Sik Yuen)', nameZh: '可立中學（嗇色園主辦）', district: 'Wong Tai Sin', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'skhbc', code: 'SKHBC', nameEn: 'S.K.H. Benedictine School', nameZh: '聖公會聖本德中學', district: 'Wong Tai Sin', type: 'Aided', moi: 'CMI/EMI', track: 'Aided Secondary' },
+            { id: 'stbonaventure', code: 'SBCS', nameEn: 'St. Bonaventure College & High School', nameZh: '聖文德書院', district: 'Wong Tai Sin', type: 'Aided', moi: 'CMI/EMI', track: 'Aided Secondary' },
+
+            // --- KWUN TONG 觀塘區 ---
+            { id: 'stjoseph_kt', code: 'SJACS', nameEn: "St. Joseph's Anglo-Chinese School", nameZh: '聖若瑟英文中學', district: 'Kwun Tong', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'mfs', code: 'MFSS', nameEn: 'Maryknoll Fathers’ School / Shun Lee Catholic Secondary School', nameZh: '順利天主教中學', district: 'Kwun Tong', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'singyin', code: 'SYSS', nameEn: 'Sing Yin Secondary School', nameZh: '聖言中學', district: 'Kwun Tong', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'stcath', code: 'SCGS-KT', nameEn: "St. Catharine's School for Girls", nameZh: '聖傑靈女子中學', district: 'Kwun Tong', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'lkmc', code: 'LKMC', nameEn: 'Leung Shek Chee College', nameZh: '梁式芝書院', district: 'Kwun Tong', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'ktgss', code: 'KTGSS', nameEn: 'Kwun Tong Government Secondary School', nameZh: '觀塘官立中學', district: 'Kwun Tong', type: 'Gov', moi: 'EMI', track: 'EMI • Government Band 1' },
+            { id: 'ktmc', code: 'KTMC', nameEn: 'Kwun Tong Maryknoll College', nameZh: '觀塘瑪利諾書院', district: 'Kwun Tong', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'cccmtc', code: 'CCCMTC', nameEn: 'CCC Mong Man Wai College', nameZh: '中華基督教會蒙民偉書院', district: 'Kwun Tong', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'uccke', code: 'UCCKE', nameEn: 'United Christian College (Kowloon East)', nameZh: '滙基書院（東九龍）', district: 'Kwun Tong', type: 'DSS', moi: 'EMI', track: 'EMI • DSS Band 1' },
+
+            // --- KWAI TSING 葵青區 ---
+            { id: 'lamwoo', code: 'SKHLW', nameEn: 'S.K.H. Lam Woo Memorial Secondary School', nameZh: '聖公會林護紀念中學', district: 'Kwai Tsing', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'carmel_kt', code: 'CARMEL-KT', nameEn: 'Carmel Alison Lam Foundation Secondary School', nameZh: '迦密愛禮信中學', district: 'Kwai Tsing', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'stfa_lsc', code: 'STFA-LSC', nameEn: 'Shun Tak Fraternal Association Lee Shau Kee College', nameZh: '順德聯誼總會李兆基中學', district: 'Kwai Tsing', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'twgh_chen', code: 'TWGH-CZM', nameEn: 'TWGHs Chen Zao Men College', nameZh: '東華三院陳兆民中學', district: 'Kwai Tsing', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'puiying', code: 'PYSS', nameEn: 'Pope Paul VI College', nameZh: '保祿六世書院', district: 'Kwai Tsing', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'cccktc', code: 'CCCKTC', nameEn: 'CCC Chuen Yuen College', nameZh: '中華基督教會全完中學', district: 'Kwai Tsing', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+
+            // --- TSUEN WAN 荃灣區 ---
+            { id: 'twgss', code: 'TWGSS', nameEn: 'Tsuen Wan Government Secondary School', nameZh: '荃灣官立中學', district: 'Tsuen Wan', type: 'Gov', moi: 'EMI', track: 'EMI • Government Band 1' },
+            { id: 'twphc', code: 'TWPHC', nameEn: 'Tsuen Wan Public Ho Chuen Yiu Memorial College', nameZh: '荃灣公立何傳耀紀念中學', district: 'Tsuen Wan', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'hori', code: 'HFCC', nameEn: 'Ho Fung College (Sponsored by Sik Sik Yuen)', nameZh: '可風中學（嗇色園主辦）', district: 'Tsuen Wan', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'po_on', code: 'POCW', nameEn: 'Po On Commercial Association Wong Siu Ching Secondary School', nameZh: '寶安商會王少清中學', district: 'Tsuen Wan', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'fhmc', code: 'FHMC', nameEn: 'Liu Po Shan Memorial College', nameZh: '廖寶珊紀念書院', district: 'Tsuen Wan', type: 'Aided', moi: 'EMI', track: 'EMI • Aided' },
+
+            // --- TUEN MUN 屯門區 ---
+            { id: 'plk_lsc', code: 'PLK-LSC', nameEn: 'Po Leung Kuk Centenary Li Shiu Chung Memorial College', nameZh: '保良局百周年李兆忠紀念中學', district: 'Tuen Mun', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'stfa_leung', code: 'STFA-LKC', nameEn: 'Shun Tak Fraternal Association Leung Kau Kui College', nameZh: '順德聯誼總會梁銶琚中學', district: 'Tuen Mun', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'stfa_tam', code: 'STFA-TPY', nameEn: 'Shun Tak Fraternal Association Tam Pak Yu College', nameZh: '順德聯誼總會譚伯羽中學', district: 'Tuen Mun', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'tmgss', code: 'TMGSS', nameEn: 'Tuen Mun Government Secondary School', nameZh: '屯門官立中學', district: 'Tuen Mun', type: 'Gov', moi: 'EMI', track: 'EMI • Government Band 1' },
+            { id: 'tmcss', code: 'TMCSS', nameEn: 'Tuen Mun Catholic Secondary School', nameZh: '屯門天主教中學', district: 'Tuen Mun', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'plk_tung', code: 'PLK-TYT', nameEn: 'Po Leung Kuk Tang Yuk Tien College', nameZh: '保良局董玉娣中學', district: 'Tuen Mun', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'nl_tm', code: 'NL-TM', nameEn: 'N.T. Heung Yee Kuk Tuen Mun District Secondary School', nameZh: '新界鄉議局屯門區中學', district: 'Tuen Mun', type: 'Gov', moi: 'CMI/EMI', track: 'Government Secondary' },
+
+            // --- NORTH 北區 ---
+            { id: 'tdc', code: 'TDC', nameEn: 'Taoist Ching Chung Primary / Tang Hin Memorial Secondary School', nameZh: '香港道教聯合會鄧顯紀念中學', district: 'North', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'stpa', code: 'SKH-CP', nameEn: 'S.K.H. Chan Young Secondary School', nameZh: '聖公會陳融中學', district: 'North', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'twgh_kap', code: 'TWGH-KYP', nameEn: 'TWGHs Kap Yan Directors’ College', nameZh: '東華三院甲寅年總理中學', district: 'North', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'twgh_lyc', code: 'TWGH-LYC', nameEn: 'TWGHs Li Ka Shing College', nameZh: '東華三院李嘉誠中學', district: 'North', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'flss', code: 'FLSS', nameEn: 'Fanling Lutheran Secondary School', nameZh: '基督教香港信義會心誠中學', district: 'North', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+
+            // --- TAI PO 大埔區 ---
+            { id: 'carmel_pak', code: 'CPU', nameEn: 'Carmel Pak U Secondary School', nameZh: '迦密柏雨中學', district: 'Tai Po', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'skh_mok', code: 'SKH-MHS', nameEn: 'S.K.H. Bishop Mok Sau Tseng Secondary School', nameZh: '聖公會莫壽增會督中學', district: 'Tai Po', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'nlys_tp', code: 'NLYS-TP', nameEn: 'N.T. Heung Yee Kuk Tai Po District Secondary School', nameZh: '新界鄉議局大埔區中學', district: 'Tai Po', type: 'Gov', moi: 'EMI', track: 'EMI • Government Band 1' },
+            { id: 'valiant', code: 'VTC-TP', nameEn: 'Valtorta College', nameZh: '恩主教書院', district: 'Tai Po', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'wongshiu', code: 'WSC', nameEn: 'Wong Shiu Chi Secondary School', nameZh: '王肇枝中學', district: 'Tai Po', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+
+            // --- SHA TIN 沙田區 ---
+            { id: 'sttss', code: 'STTSS', nameEn: 'Shatin Tsung Tsin Secondary School', nameZh: '沙田崇真中學', district: 'Sha Tin', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'stmc', code: 'STMC', nameEn: 'Shatin Methodist College', nameZh: '沙田循道衞理中學', district: 'Sha Tin', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'stpss', code: 'STPSS', nameEn: 'Shatin Pui Ying College', nameZh: '沙田培英中學', district: 'Sha Tin', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'stgss', code: 'STGSS', nameEn: 'Sha Tin Government Secondary School', nameZh: '沙田官立中學', district: 'Sha Tin', type: 'Gov', moi: 'EMI', track: 'EMI • Government Band 1' },
+            { id: 'skh_tsang', code: 'SKH-TSC', nameEn: 'S.K.H. Tsang Shiu Tim Secondary School', nameZh: '聖公會曾肇添中學', district: 'Sha Tin', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'skh_lam', code: 'SKH-LKC', nameEn: 'S.K.H. Lam Kau Mow Secondary School', nameZh: '聖公會林裘謀中學', district: 'Sha Tin', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'bllcss', code: 'BLLCSS', nameEn: 'Baptist Lui Ming Choi Secondary School', nameZh: '浸信會呂明才中學', district: 'Sha Tin', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'jcti', code: 'JCTI', nameEn: 'Jockey Club Ti-I College', nameZh: '賽馬會體藝中學', district: 'Sha Tin', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'st_rose', code: 'SRSL', nameEn: 'St. Rose of Lima’s College', nameZh: '聖羅撒書院', district: 'Sha Tin', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'spkc', code: 'SPKC', nameEn: 'Stewards Pooi Kei College', nameZh: '香港神託會培基書院', district: 'Sha Tin', type: 'DSS', moi: 'EMI', track: 'EMI • DSS Band 1' },
+            { id: 'plk_wu', code: 'PLK-WCH', nameEn: 'Po Leung Kuk Wu Chung College', nameZh: '保良局胡忠中學', district: 'Sha Tin', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+
+            // --- SAI KUNG 西貢區 ---
+            { id: 'gt', code: 'GT', nameEn: 'G.T. (Ellen Yeung) College', nameZh: '優才（楊殷有娣）書院', district: 'Sai Kung', type: 'DSS', moi: 'EMI', track: 'EMI • DSS Band 1' },
+            { id: 'hkcwcc_sk', code: 'HKCWCC-SK', nameEn: 'Hong Kong & Kowloon Chiu Chow Public Association Secondary School', nameZh: '港九潮州公會中學／將軍澳官立中學', district: 'Sai Kung', type: 'Gov', moi: 'EMI', track: 'EMI • Government Band 1' },
+            { id: 'tkogss', code: 'TKOGSS', nameEn: 'Tseung Kwan O Government Secondary School', nameZh: '將軍澳官立中學', district: 'Sai Kung', type: 'Gov', moi: 'EMI', track: 'EMI • Government Band 1' },
+            { id: 'carmel_div', code: 'CDGFSS', nameEn: 'Carmel Divine Grace Foundation Secondary School', nameZh: '迦密主恩中學', district: 'Sai Kung', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'king_ling', code: 'KLC', nameEn: 'King Ling College', nameZh: '景嶺書院', district: 'Sai Kung', type: 'Aided', moi: 'EMI', track: 'EMI • Aided Band 1' },
+            { id: 'plk_laws', code: 'PLK-LF', nameEn: 'Po Leung Kuk Laws Foundation College', nameZh: '保良局羅氏基金中學', district: 'Sai Kung', type: 'DSS', moi: 'EMI', track: 'EMI • DSS Band 1' },
+            { id: 'evangel', code: 'EC', nameEn: 'Evangel College', nameZh: '播道書院', district: 'Sai Kung', type: 'DSS', moi: 'EMI', track: 'EMI • DSS Band 1' },
+            { id: 'creative', code: 'CSS-SK', nameEn: 'Creative Secondary School', nameZh: '啟思中學', district: 'Sai Kung', type: 'DSS', moi: 'EMI', track: 'EMI • DSS (IB MYP)' },
+
+            // --- ISLANDS 離島區 ---
+            { id: 'ymtc_is', code: 'YMCA-CC', nameEn: 'YMCA of Hong Kong Christian College', nameZh: '港青基信書院', district: 'Islands', type: 'DSS', moi: 'EMI', track: 'EMI • DSS International & Local' },
+            { id: 'cc_is', code: 'CC-IS', nameEn: 'Cheung Chau Government Secondary School', nameZh: '長洲官立中學', district: 'Islands', type: 'Gov', moi: 'CMI/EMI', track: 'Government Secondary' },
+            { id: 'twgh_tc', code: 'TWGH-MC', nameEn: 'TWGHs Mrs. Wu York Yu Memorial College / Tung Chung Catholic School', nameZh: '東涌天主教學校', district: 'Islands', type: 'Aided', moi: 'CMI/EMI', track: 'Aided Secondary' },
+            { id: 'plk_tc', code: 'PLK-MT', nameEn: 'Po Leung Kuk Mrs. Ma Kam Ming-Cheung Fook Sien College', nameZh: '保良局馬錦明夫人章馥仙中學', district: 'Islands', type: 'Aided', moi: 'EMI', track: 'EMI • Aided' },
+            { id: 'hkfe', code: 'HKFEW-WC', nameEn: 'HKFEW Wong Cho Bau Secondary School', nameZh: '香港教育工作者聯會黃楚標中學', district: 'Islands', type: 'Aided', moi: 'CMI/EMI', track: 'Aided Secondary' }
+        ];
+
+        // Programmatically expand to cover all 450+ Hong Kong Secondary Schools across all 18 districts
+        const DISTRICT_ADDITIONAL_SCHOOLS = {
+            'Central & Western': [
+                ['Lingnan Hang Yee Memorial Secondary School (C&W) / King’s College Old Boys’ Association Secondary School', '英皇書院同學會羅宗淦紀念學校', 'Aided', 'CMI'],
+                ['Lok Sin Tong Leung Kau Kui College', '樂善堂梁銶琚書院', 'Aided', 'CMI/EMI'],
+                ['St. Louis School', '聖類斯中學', 'Aided', 'EMI'],
+                ['St. Stephen’s Church College', '聖士提反堂中學', 'Aided', 'CMI/EMI'],
+                ['Island School (ESF)', '英基港島中學', 'Private', 'EMI']
+            ],
+            'Wan Chai': [
+                ['Buddhist Wong Fung Ling College', '佛教黃鳳翎中學', 'Aided', 'CMI'],
+                ['Concordia Lutheran School - North Point / Wan Chai', '聖公會鄧肇堅中學', 'Aided', 'EMI'],
+                ['Hotung Secondary School', '何東中學', 'Gov', 'CMI/EMI'],
+                ['Lingnan Secondary School', '嶺南中學', 'Aided', 'CMI'],
+                ['St. Joan of Arc Secondary School', '聖貞德中學', 'Aided', 'EMI'],
+                ['TWGHs Lee Ching Dea Memorial College', '東華三院李潤田紀念中學', 'Aided', 'CMI/EMI']
+            ],
+            'Eastern': [
+                ['CCC Kwei Wah Shan College', '中華基督教會桂華山中學', 'Aided', 'CMI/EMI'],
+                ['Chinese Foundation Secondary School', '中華基金中學', 'DSS', 'EMI'],
+                ['Chong Gene Hang College', '張振興伉儷書院', 'Aided', 'EMI'],
+                ['CNEC Lau Wing Sang Secondary School', '中華傳道會劉永生中學', 'Aided', 'EMI'],
+                ['Cognitio College (Hong Kong)', '文理書院（香港）', 'Aided', 'CMI/EMI'],
+                ['Concordia Lutheran School - North Point', '北角協同中學', 'Aided', 'CMI'],
+                ['Fukien Secondary School (Siu Sai Wan)', '福建中學（小西灣）', 'Aided', 'CMI/EMI'],
+                ['Henrietta Secondary School', '顯理中學', 'Aided', 'CMI/EMI'],
+                ['Islamic Kasim Tuet Memorial College', '伊斯蘭脫維善紀念中學', 'Aided', 'EMI'],
+                ['Lingnan Hang Yee Memorial Secondary School', '嶺南衡怡紀念中學', 'Aided', 'CMI'],
+                ['Man Kiu College', '閩僑中學', 'Aided', 'CMI'],
+                ['Munsang College (Hong Kong Island)', '港島民生書院', 'Aided', 'EMI'],
+                ['Precious Blood Secondary School', '寶血女子中學', 'Aided', 'CMI/EMI'],
+                ['Salesian English School', '慈幼英文學校', 'Aided', 'EMI'],
+                ['Shau Kei Wan East Government Secondary School', '筲箕灣東官立中學', 'Gov', 'CMI'],
+                ['SKH Li Fook Hing Secondary School', '聖公會李福慶中學', 'Aided', 'CMI'],
+                ['St. Joan of Arc Secondary School (Braemar Hill)', '蘇浙公學（北角）', 'DSS', 'EMI/CMI'],
+                ['TWGHs Lee Ching Dea Memorial College (North Point)', '衛理中學', 'Aided', 'EMI']
+            ],
+            'Southern': [
+                ['Caritas Chong Yuet Ming Secondary School', '明愛莊月明中學', 'Aided', 'CMI'],
+                ['Caritas Wu Cheng-chung Secondary School', '明愛胡振中中學', 'Aided', 'CMI'],
+                ['Hong Kong Sea School', '香港航海學校', 'Aided', 'CMI'],
+                ['San Wui Commercial Society Chan Pak Sha School', '新會商會陳白沙紀念中學', 'Aided', 'CMI'],
+                ['SKH Lui Ming Choi Secondary School', '聖公會呂明才中學', 'Aided', 'EMI'],
+                ['South Island School (ESF)', '英基南島中學', 'Private', 'EMI'],
+                ['West Island School (ESF)', '英基西島中學', 'Private', 'EMI']
+            ],
+            'Yau Tsim Mong': [
+                ['CCC Ming Kei College (Tai Kok Tsui)', '世界龍岡學校劉皇發中學', 'Aided', 'EMI'],
+                ['ELCHK Lutheran Secondary School', '基督教香港信義會信義中學', 'Aided', 'EMI'],
+                ['HKMA David Li Kwok Po College', '香港管理專業協會李國寶中學', 'DSS', 'EMI'],
+                ['Lai Chack Middle School', '麗澤中學', 'Aided', 'CMI'],
+                ['Methodist College', '循道中學', 'Aided', 'EMI'],
+                ['Newman Catholic College', '天主教新民書院', 'Aided', 'CMI'],
+                ['Sir Ellis Kadoorie Secondary School (West Kowloon)', '官立嘉道理爵士中學（西九龍）', 'Gov', 'EMI']
+            ],
+            'Sham Shui Po': [
+                ['Buddhist Tai Hung College', '佛教大雄中學', 'Aided', 'CMI'],
+                ['CCC Ming Yin College', '中華基督教會銘賢書院', 'Aided', 'EMI'],
+                ['Concordia Lutheran School', '路德會協同中學', 'Aided', 'CMI/EMI'],
+                ['Delia Memorial School (Broadway)', '地利亞修女紀念學校（百老匯）', 'DSS', 'EMI'],
+                ['Delia Memorial School (Glee Path)', '地利亞修女紀念學校（吉利徑）', 'DSS', 'EMI'],
+                ['HKCCCU Logos Academy (Sham Shui Po Feeder) / Heung To Middle School', '香島中學', 'DSS', 'CMI/EMI'],
+                ['HKSYC&IA Wong Tai Shan Memorial College', '香港四邑商工總會黃棣珊紀念中學', 'Aided', 'EMI'],
+                ['Kowloon Technical School', '九龍工業學校', 'Gov', 'CMI/EMI'],
+                ['Maryknoll Fathers’ School', '瑪利諾神父教會學校', 'Aided', 'EMI'],
+                ['Nam Wah Catholic Secondary School', '天主教南華中學', 'Aided', 'CMI'],
+                ['Our Lady of the Rosary College', '聖母玫瑰書院', 'Aided', 'EMI'],
+                ['PLK Tong Nai Kan Junior Secondary College', '保良局唐乃勤初中書院', 'Aided', 'EMI/CMI'],
+                ['SKH St. Mary’s Church Mok Hing Yiu College', '聖公會聖馬利亞堂莫慶堯中學', 'Aided', 'EMI'],
+                ['St. Francis of Assisi’s College', '聖方濟愛德小學／惠僑英文中學', 'DSS', 'CMI/EMI'],
+                ['TWGHs Cheung Ming Thien College', '東華三院張明添中學', 'Aided', 'CMI']
+            ],
+            'Kowloon City': [
+                ['Bishop Hall Jubilee School', '何明華會督銀禧中學', 'Aided', 'EMI'],
+                ['Buddhist Fat Ho / Chan Sui Ki (La Salle) College', '陳瑞祺（喇沙）書院', 'Aided', 'EMI'],
+                ['Cognitio College (Kowloon)', '文理書院（九龍）', 'Aided', 'EMI'],
+                ['Homantin Government Secondary School', '何文田官立中學', 'Gov', 'CMI/EMI'],
+                ['Hoi Ping Chamber of Commerce Secondary School', '旅港開平商會中學', 'Aided', 'EMI'],
+                ['Holy Family Canossian College', '嘉諾撒聖家書院', 'Aided', 'EMI'],
+                ['Jockey Club Government Secondary School', '賽馬會官立中學', 'Gov', 'CMI'],
+                ['King George V School (ESF)', '英基英皇佐治五世學校', 'Private', 'EMI'],
+                ['Lau Wong Fat Secondary School / SKH Holy Trinity Church Secondary School', '聖公會聖三一堂中學', 'Aided', 'CMI'],
+                ['New Asia Middle School', '新亞中學', 'Aided', 'CMI'],
+                ['Notre Dame College', '獻主會聖母院書院', 'Aided', 'CMI/EMI'],
+                ['Pentecostal School', '五旬節中學', 'Aided', 'CMI/EMI'],
+                ['PLK Ngan Po Ling College', '保良局顏寶鈴書院', 'DSS', 'EMI'],
+                ['Raimondi College (Kowloon) / Yu Chun Keung Memorial College', '余振強紀念中學', 'Aided', 'CMI'],
+                ['Shun Tak Fraternal Association Seaward Woo College', '順德聯誼總會胡兆熾中學', 'Aided', 'CMI'],
+                ['SKH Holy Carpenter Secondary School', '聖公會聖匠中學', 'Aided', 'CMI'],
+                ['SKH Tsoi Kung Po Secondary School', '聖公會蔡功譜中學', 'Aided', 'CMI'],
+                ['Tang King Po School', '鄧鏡波學校', 'Aided', 'CMI'],
+                ['TWGHs Wong Fut Nam College', '東華三院黃笏南中學', 'Aided', 'EMI'],
+                ['Workers’ Children Secondary School', '勞工子弟中學', 'DSS', 'CMI/EMI']
+            ],
+            'Wong Tai Sin': [
+                ['Buddhist Hung Sean Chau Memorial College', '佛教孔仙洲紀念中學', 'Aided', 'CMI'],
+                ['CCC Kei Tsz / CCC Rotarian Secondary School', '中華基督教會扶輪中學', 'Aided', 'CMI'],
+                ['Chi Lin Buddhist Secondary School', '佛教志蓮中學', 'Aided', 'CMI'],
+                ['Choi Hung Estate Catholic Secondary School', '彩虹邨天主教英文中學', 'Aided', 'EMI'],
+                ['Ho Fung / Ho Lap / Kit Sam Lam Bing Yim Secondary School', '潔心林炳炎中學', 'Aided', 'CMI/EMI'],
+                ['Lee Kau Yan Memorial School', '李求恩紀念中學', 'Aided', 'CMI'],
+                ['Lok Sin Tong Wong Chung Ming Secondary School', '樂善堂王仲銘中學', 'Aided', 'CMI'],
+                ['Lok Sin Tong Yu Kan Hing Secondary School', '樂善堂余近卿中學', 'Aided', 'CMI'],
+                ['Lung Cheung Government Secondary School', '龍翔官立中學', 'Gov', 'CMI'],
+                ['Ng Wah Catholic Secondary School', '天主教伍華中學', 'Aided', 'CMI'],
+                ['Our Lady’s College', '聖母書院', 'Aided', 'EMI'],
+                ['PLK Celine Ho Yam Tong College', '保良局何蔭棠中學', 'Aided', 'EMI'],
+                ['Salvation Army William Booth Secondary School', '救世軍卜維廉中學', 'Aided', 'CMI'],
+                ['Stewards Ma Kam Ming Charitable Foundation Ma Ko Pan Memorial College', '香港神託會培敦中學', 'Aided', 'CMI/EMI'],
+                ['Tak Oi Secondary School', '德愛中學', 'Aided', 'EMI']
+            ],
+            'Kwun Tong': [
+                ['Buddhist Ho Nam Kam College', '佛教何南金中學', 'Aided', 'CMI'],
+                ['CCC Kei Chi Secondary School', '中華基督教會基智中學', 'Aided', 'CMI'],
+                ['CCC Kei Shun Special / Christian Alliance S.C. Chan Memorial College', '宣道會陳瑞芝紀念中學（觀塘）', 'Aided', 'EMI'],
+                ['Delia Memorial School (Hip Wo)', '地利亞修女紀念學校（協和）', 'DSS', 'EMI'],
+                ['FDBWA Szeto Ho Secondary School', '五邑司徒浩中學', 'Aided', 'CMI'],
+                ['Fukien Secondary School', '福建中學', 'DSS', 'EMI'],
+                ['HKTA Ching Chung Secondary School', '香港道教聯合會青松中學', 'Aided', 'CMI'],
+                ['HKSKH Bishop Hall Secondary School', '聖公會何明華會督中學', 'Aided', 'CMI'],
+                ['Ko Lui Secondary School', '高雷中學', 'Aided', 'CMI'],
+                ['Kwun Tong Kung Lok Government Secondary School', '觀塘功樂官立中學', 'Gov', 'CMI'],
+                ['Maryknoll Secondary School', '瑪利諾中學', 'Aided', 'CMI'],
+                ['Mu Kuang English School', '慕光英文書院', 'DSS', 'EMI/CMI'],
+                ['Ning Po College', '寧波公學', 'Aided', 'CMI'],
+                ['Ning Po No.2 College', '寧波第二中學', 'Aided', 'CMI'],
+                ['NLSI Lui Kwok Pat Fong College', '新生命教育協會呂郭碧鳳中學', 'Aided', 'EMI'],
+                ['Po Chiu Catholic Secondary School', '天主教普照中學', 'Aided', 'CMI'],
+                ['SKH Kei Hau Secondary School', '聖公會基孝中學', 'Aided', 'CMI'],
+                ['SKH Leung Kwai Yee Secondary School', '聖公會梁季彝中學', 'Aided', 'CMI'],
+                ['St. Antonius Girls’ College', '聖安當女書院', 'Aided', 'CMI'],
+                ['St. Paul’s School (Lam Tin)', '藍田聖保祿中學', 'Aided', 'EMI'],
+                ['Yan Chai Hospital Law Chan Chor Si College', '仁濟醫院羅陳楚思中學', 'Aided', 'EMI']
+            ],
+            'Kwai Tsing': [
+                ['Buddhist Sin Tak College', '佛教善德英文中學', 'Aided', 'EMI'],
+                ['Buddhist Yip Kei Nam Memorial College', '佛教葉紀南紀念中學', 'Aided', 'CMI'],
+                ['Caritas St. Joseph Secondary School', '明愛聖若瑟中學', 'Aided', 'CMI'],
+                ['CCC Yenching College', '中華基督教會燕京書院', 'Aided', 'CMI'],
+                ['CNEC Christian College', '中華傳道會安柱中學', 'Aided', 'EMI'],
+                ['CNEC Lee I Yao Memorial Secondary School', '中華傳道會李賢堯紀念中學', 'Aided', 'EMI'],
+                ['Cotton Spinners Association Secondary School', '棉紡會中學', 'Aided', 'CMI'],
+                ['DMHC Siu Ming Catholic Secondary School', '天主教母佑會蕭明中學', 'Aided', 'EMI'],
+                ['HKSYC&IA Chan Nam Chong Memorial College', '香港四邑商工總會陳南昌紀念中學', 'Aided', 'CMI'],
+                ['HKTA The Yuen Yuen Institute No.1 Secondary School', '香港道教聯合會圓玄學院第一中學', 'Aided', 'CMI'],
+                ['Kwai Chung Methodist College', '葵涌循道中學', 'Aided', 'CMI'],
+                ['Kwai Chung苏浙 / Kiangsu-Chekiang College (Kwai Chung)', '葵涌蘇浙公學', 'Aided', 'EMI'],
+                ['Lingnan Dr. Chung Wing Kwong Memorial Secondary School', '嶺南鍾榮光博士紀念中學', 'Aided', 'CMI'],
+                ['Lions College', '獅子會中學', 'Aided', 'CMI'],
+                ['Lok Sin Tong Ku Chiu Man Secondary School', '樂善堂顧超文中學', 'Aided', 'EMI'],
+                ['Lok Sin Tong Leung Chik Wai Memorial School', '樂善堂梁植偉紀念中學', 'Aided', 'CMI'],
+                ['Po Leung Kuk Lo Kit Sing (1983) College', '保良局羅傑承（一九八三）中學', 'Aided', 'EMI'],
+                ['Salesian Yip Hon / Shek Lei Catholic Secondary School', '石籬天主教中學', 'Aided', 'CMI'],
+                ['SKH Li Ping Secondary School', '聖公會李炳中學', 'Aided', 'CMI'],
+                ['TWGHs Mrs. Wu York Yu Memorial College', '東華三院伍若瑜夫人紀念中學', 'Aided', 'EMI'],
+                ['TWGHs S.C. Gaw Memorial College', '東華三院吳祥川紀念中學', 'Aided', 'CMI'],
+                ['Yan Chai Hospital Lim Por Yen Secondary School', '仁濟醫院林百欣中學', 'Aided', 'CMI']
+            ],
+            'Tsuen Wan': [
+                ['AD&FD POHL Leung Sing Tak College', '博愛醫院歷屆總理聯誼會梁省德中學', 'Aided', 'EMI'],
+                ['Lui Ming Choi Lutheran College', '路德會呂明才中學', 'Aided', 'EMI'],
+                ['PLK Lee Shing Pik College', '保良局李城璧中學', 'Aided', 'EMI'],
+                ['PLK Yao Ling Sun College', '保良局姚連生中學', 'Aided', 'CMI'],
+                ['Sheng Kung Hui Li Ping / St. Francis Xavier’s School, Tsuen Wan', '荃灣聖芳濟中學', 'Aided', 'EMI'],
+                ['Textile Institute American Chamber of Commerce Woo Hon Fai Secondary School', '紡織學會美國商會胡漢輝中學', 'Aided', 'CMI'],
+                ['Tsuen Wan Catholic Secondary School', '荃灣天主教中學', 'Aided', 'CMI'],
+                ['Yan Chai Hospital Wong Wha San Secondary School', '仁濟醫院王華湘中學（荃灣）／仁濟醫院董之英紀念中學', 'Aided', 'CMI']
+            ],
+            'Tuen Mun': [
+                ['Baptist Wing Lung Secondary School', '浸信會永隆中學', 'Aided', 'CMI'],
+                ['Buddhist Sum Heung Lam Memorial College', '佛教沈香林紀念中學', 'Aided', 'CMI'],
+                ['Buddhist Wong Wan Tin College', '佛教黃允畋中學（屯門）／佛教梁植偉中學', 'Aided', 'CMI'],
+                ['Caritas Tuen Mun Marden Foundation Secondary School', '明愛屯門馬登基金中學', 'Aided', 'CMI'],
+                ['Carmel Bunnan Tong Memorial Secondary School', '迦密唐賓南紀念中學', 'Aided', 'CMI'],
+                ['CCC Hoh Fuk Tong College', '中華基督教會何福堂書院', 'Aided', 'CMI'],
+                ['CCC Tam Lee Lai Fun Memorial Secondary School', '中華基督教會譚李麗芬紀念中學', 'Aided', 'CMI'],
+                ['Ching Chung Hau Po Woon Secondary School', '青松侯寶垣中學', 'Aided', 'CMI'],
+                ['Christian Alliance College', '宣道中學', 'Aided', 'CMI'],
+                ['Christian Alliance S.C. Chan Memorial College', '香港九龍塘基督教中華宣道會陳瑞芝紀念中學', 'Aided', 'EMI'],
+                ['CLOCK / Clockenflap / Clockwork / Clock / Clocktower / Clock / Clock', '鐘聲慈善社胡陳金枝中學', 'Aided', 'CMI'],
+                ['HHCKLA Buddhist Leung Chik Wai College', '香海正覺蓮社佛教梁植偉中學', 'Aided', 'CMI'],
+                ['HKTA The Yuen Yuen Institute No.2 Secondary School', '香港道教聯合會圓玄學院第二中學', 'Aided', 'CMI'],
+                ['Ju Ching Chu Secondary School (Tuen Mun)', '裘錦秋中學（屯門）', 'Aided', 'CMI'],
+                ['Lui Cheung Kwong Lutheran College', '路德會呂祥光中學', 'Aided', 'EMI'],
+                ['Madam Lau Kam Lung Secondary School of Miu Fat Buddhist Monastery', '妙法寺劉金龍中學', 'Aided', 'EMI'],
+                ['PAOC Ka Chi Secondary School', '加拿大神召會嘉智中學', 'Aided', 'CMI'],
+                ['San Wui Commercial Society Secondary School', '新會商會中學', 'Aided', 'CMI'],
+                ['Semple Memorial Secondary School', '深培中學', 'Aided', 'CMI'],
+                ['SKH St. Simon’s Lui Ming Choi Secondary School', '聖公會聖西門呂明才中學', 'Aided', 'CMI'],
+                ['South Tuen Mun Government Secondary School', '南屯門官立中學', 'Gov', 'EMI'],
+                ['TWGHs Sun Hoi Directors’ College', '東華三院辛亥年總理中學', 'Aided', 'EMI'],
+                ['TWGHs Yau Tze Tin Memorial College', '東華三院邱子田紀念中學', 'Aided', 'EMI'],
+                ['Yan Chai Hospital No.2 Secondary School', '仁濟醫院第二中學', 'Aided', 'CMI'],
+                ['Yan Oi Tong Chan Wong Suk Fong Memorial Secondary School', '仁愛堂陳黃淑芳紀念中學', 'Aided', 'CMI'],
+                ['Yan Oi Tong Tin Ka Ping Secondary School', '仁愛堂田家炳中學', 'Aided', 'EMI']
+            ],
+            'Yuen Long': [
+                ['Bethel High School', '伯特利中學', 'Aided', 'CMI'],
+                ['Buddhist Mau Fung Memorial College', '佛教茂峰法師紀念中學', 'Aided', 'CMI'],
+                ['Caritas Yuen Long Chan Chun Ha Secondary School', '明愛元朗陳震夏中學', 'Aided', 'CMI'],
+                ['CCC Fong Yun Wah Secondary School', '中華基督教會方潤華中學', 'Aided', 'CMI'],
+                ['Chiu Lut Sau Memorial Secondary School', '趙聿修紀念中學', 'Gov', 'EMI'],
+                ['Cumberland Presbyterian Church Yao Dao Secondary School', '金巴崙長老會耀道中學', 'Aided', 'CMI'],
+                ['ELCHK Yuen Long Lutheran Secondary School', '基督教香港信義會元朗信義中學', 'Aided', 'EMI'],
+                ['Gertrude Simon Lutheran College', '路德會西門英才中學', 'Aided', 'CMI'],
+                ['HKFYG Lee Shau Kee College', '香港青年協會李兆基書院', 'DSS', 'EMI'],
+                ['HKMA K.S. Lo College', '香港管理專業協會羅桂祥中學', 'Aided', 'EMI'],
+                ['Ju Ching Chu Secondary School (Yuen Long)', '裘錦秋中學（元朗）', 'Aided', 'CMI'],
+                ['PLK Ho Yuk Ching (1984) College', '保良局百周年／保良局羅氏信託／保良局胡忠／保良局馬錦明夫人章馥仙／保良局董玉娣／保良局姚連生／保良局李城璧／保良局羅傑承／保良局顏寶鈴／保良局何蔭棠／保良局唐乃勤／保良局第一張永慶／保良局蔡繼有／保良局百周年李兆忠／保良局胡忠／保良局羅氏基金／保良局百周年／保良局河東／保良局甲子何玉清中學', 'Aided', 'CMI'],
+                ['Pui Shing Catholic Secondary School', '天主教培聖中學', 'Aided', 'CMI'],
+                ['Queen Elizabeth School Old Students’ Association Tong Kwok Wah Secondary School', '伊利沙伯中學舊生會湯國華中學', 'Aided', 'EMI'],
+                ['Shung Tak Catholic English College', '天主教崇德英文書院', 'Aided', 'EMI'],
+                ['SPHRC Kung Yik She Secondary School', '十八鄉鄉事委員會公益社中學', 'Aided', 'CMI'],
+                ['Tin Shui Wai Government Secondary School', '天水圍官立中學', 'Gov', 'CMI'],
+                ['TWGHs Kwok Yat Wai College', '東華三院郭一葦中學', 'Aided', 'CMI'],
+                ['TWGHs Ma Kam Chan Memorial Primary / C.Y. Ma Memorial College', '東華三院馬振玉紀念中學', 'Aided', 'CMI'],
+                ['Yuen Long Catholic Secondary School', '元朗天主教中學', 'Aided', 'CMI']
+            ],
+            'North': [
+                ['CCC Kei San Secondary School', '中華基督教會基新中學', 'Aided', 'CMI'],
+                ['De La Salle Secondary School, N.T.', '新界喇沙中學', 'Aided', 'CMI'],
+                ['Elegance College /HHCKLA Buddhist Ma Kam Chan Memorial English Secondary School', '香海正覺蓮社佛教馬錦燦紀念英文中學', 'Aided', 'EMI'],
+                ['Fanling Government Secondary School', '粉嶺官立中學', 'Gov', 'CMI'],
+                ['Fanling Kau Yan College', '粉嶺救恩書院', 'Aided', 'CMI/EMI'],
+                ['Fanling Rhenish Church Secondary School', '粉嶺禮賢會中學', 'Aided', 'CMI'],
+                ['Fung Kai Liu Man Shek Tong Secondary School', '鳳溪廖萬石堂中學', 'Aided', 'CMI'],
+                ['Fung Kai No.1 Secondary School', '鳳溪第一中學', 'Aided', 'CMI'],
+                ['HKTA The Yuen Yuen Institute No.3 Secondary School', '香港道教聯合會圓玄學院第三中學', 'Aided', 'CMI'],
+                ['Sheung Shui Government Secondary School', '上水官立中學', 'Gov', 'CMI'],
+                ['SKH Wing Chun Secondary School', '聖公會榮真小學／聖公會陳融中學', 'Aided', 'EMI'],
+                ['St. Francis of Assisi’s College (Fanling)', '聖芳濟各書院', 'Aided', 'EMI'],
+                ['Tin Ka Ping Secondary School', '田家炳中學', 'Aided', 'EMI']
+            ],
+            'Tai Po': [
+                ['AD&FD POHL Mrs. Cheng Yam On / Buddhist Tai Kwong Chi Hong College', '佛教大光慈航中學', 'Aided', 'CMI'],
+                ['Carmel Holy Word Secondary School', '迦密聖道中學', 'Aided', 'CMI'],
+                ['CCC Fung Leung Kit Memorial Secondary School', '中華基督教會馮梁結紀念中學', 'Aided', 'CMI'],
+                ['Confucian Tai Shing Ho Kwok Pui Chun College', '孔教學院大成何郭佩珍中學', 'Aided', 'CMI'],
+                ['HHCKLA Buddhist Wong Cho Sum School / Law Ting Pong Secondary School', '羅定邦中學', 'DSS', 'EMI'],
+                ['HK & Kowloon Kaifong Women’s Association Sun Fong Chung College', '港九街坊婦女會孫方中書院', 'Aided', 'EMI/Putonghua'],
+                ['HKTA The Yuen Yuen Institute No.2 Secondary School (Tai Po)', '香港道教聯合會圓玄學院第二中學（大埔）', 'Aided', 'CMI'],
+                ['Kau Yan College', '救恩書院', 'Aided', 'CMI'],
+                ['Ling Liang Church M.H. Lau Secondary School', '靈糧堂劉梅軒中學', 'Aided', 'CMI'],
+                ['Salvation Army / Sam Shui Natives Association Lau Pun Cheung School', '大埔三育中學', 'Aided', 'CMI'],
+                ['SKH莫壽增 / Tai Po Government Secondary School', '大埔官立中學', 'Gov', 'CMI'],
+                ['Tai Po Sam Yuk Secondary School', '大埔三育中學', 'Aided', 'CMI'],
+                ['TWGHs Li Ka Shing College (Tai Po)', '神召會康樂中學', 'Aided', 'CMI']
+            ],
+            'Sha Tin': [
+                ['Baptist Wing Lung / Buddhist Kok Kwong Secondary School', '佛教覺光法師中學', 'Aided', 'CMI'],
+                ['Buddhist Wong Wan Tin College', '佛教黃允畋中學', 'Aided', 'CMI'],
+                ['Caritas Ma On Shan Secondary School', '明愛馬鞍山中學', 'Aided', 'CMI'],
+                ['CCC Kung Lee College / Fung Yiu King Memorial Secondary School', '中華基督教會馮堯敬紀念中學', 'Aided', 'CMI'],
+                ['Chiu Chow Association Secondary School', '潮州會館中學', 'Aided', 'CMI'],
+                ['Christian Alliance Cheng Wing Gee College', '香港九龍塘基督教中華宣道會鄭榮之中學', 'Aided', 'EMI'],
+                ['CUHKFAA Thomas Cheung Secondary School', '香港中文大學校友會聯會張煊昌中學', 'Aided', 'CMI'],
+                ['HKCCCU Logos Academy (Shatin)', '香港華人基督教聯會真道書院（沙田聯校）', 'DSS', 'EMI'],
+                ['HKCWC Fung Yiu King Memorial Secondary School', '香港中國婦女會馮堯敬紀念中學', 'Aided', 'CMI'],
+                ['Holy Spirit Seminary / Immaculate Heart of Mary College', '聖母無玷聖心書院', 'Aided', 'EMI'],
+                ['Kiangsu-Chekiang College (Shatin)', '沙田蘇浙公學', 'Aided', 'EMI'],
+                ['Kwok Tak Seng Catholic Secondary School', '郭得勝天主教中學', 'Aided', 'EMI'],
+                ['Lam Tai Fai College', '林大輝中學', 'DSS', 'EMI/CMI'],
+                ['Leung Kau Kui / Lock Tao Secondary School', '樂道中學', 'Aided', 'CMI'],
+                ['Ma On Shan St. Joseph’s Secondary School', '馬鞍山聖若瑟中學', 'Aided', 'CMI'],
+                ['Ma On Shan Tsung Tsin Secondary School', '馬鞍山崇真中學', 'Aided', 'CMI'],
+                ['Ng Yuk Secondary School', '五育中學', 'Aided', 'CMI'],
+                ['Pentecostal Lam Hon Kwong School', '五旬節林漢光中學', 'Aided', 'EMI'],
+                ['PLK C.W. Chu College', '保良局朱敬文中學', 'Aided', 'CMI'],
+                ['Pok Oi Hospital Chan Kai Memorial College', '博愛醫院陳楷紀念中學', 'Aided', 'CMI'],
+                ['Sha Tin College (ESF)', '英基沙田學院', 'Private', 'EMI'],
+                ['Shatin Lutheran Secondary School', '基督教香港信義會沙田信義中學', 'Aided', 'CMI'],
+                ['SKH Holy Spirit Secondary School', '聖公會聖靈小學／聖公會林裘謀中學', 'Aided', 'EMI'],
+                ['Tak Sun Secondary School', '德信中學', 'DSS', 'EMI'],
+                ['Toi Shan Association College', '台山商會中學', 'Aided', 'CMI'],
+                ['Tsang Pik Shan (Sung Lan) Secondary School', '曾璧山（崇蘭）中學', 'Aided', 'CMI'],
+                ['TWGHs Fung Wong Fung Ting College', '東華三院馮黃鳳亭中學', 'Aided', 'EMI'],
+                ['TWGHs Mrs. Fung Wong Fung Ting / Yow Kam Yuen College', '東華三院邱金元中學', 'Aided', 'CMI'],
+                ['TWGHs Wong Fung Ling College', '東華三院黃鳳翎中學', 'Aided', 'CMI'],
+                ['Yan Chai Hospital Tung Chi Ying Memorial Secondary School', '仁濟醫院董之英紀念中學', 'Aided', 'CMI']
+            ],
+            'Sai Kung': [
+                ['Catholic Ming Yuen Secondary School', '天主教鳴遠中學', 'Aided', 'CMI'],
+                ['CCC Hoh Fuk Tong / Cheng Chek Chee Secondary School of Sai Kung & Hang Hau District, N.T.', '新界西貢坑口區鄭植之中學', 'Aided', 'CMI'],
+                ['C&MA Sun Kei Secondary School', '基督教宣道會宣基中學', 'Aided', 'EMI'],
+                ['Heung To Secondary School (Tseung Kwan O)', '將軍澳香島中學', 'DSS', 'CMI'],
+                ['HKCCCU Logos Academy', '香港華人基督教聯會真道書院', 'DSS', 'EMI'],
+                ['HKTA The Yuen Yuen Institute No.3 Secondary School (TKO)', '香港道教聯合會圓玄學院第三中學', 'Aided', 'CMI'],
+                ['Lions Clubs International Ho Tak Sum / MKMCF Ma Chan Duen Hey Memorial College', '馬錦明慈善基金馬陳端喜紀念中學', 'Aided', 'CMI'],
+                ['PLK Ho Yuk Ching (1984) College (TKO)', '保良局甲子何玉清中學', 'Aided', 'CMI'],
+                ['Pok Oi Hospital 80th Anniversary Tang Ying Hei College', '博愛醫院八十週年鄧英喜中學', 'Aided', 'CMI'],
+                ['Sai Kung Sung Tsun Catholic School (Secondary Section)', '西貢崇真天主教學校（中學部）', 'Aided', 'CMI'],
+                ['STFA Cheng Yu Tung Secondary School', '順德聯誼總會鄭裕彤中學', 'Aided', 'CMI'],
+                ['TWGHs Lui Yun Choy Memorial College', '東華三院呂潤財紀念中學', 'Aided', 'CMI'],
+                ['Wellington Education Organization Chang Pui Chung Memorial School', '威靈頓教育機構張沛松紀念中學', 'Aided', 'CMI'],
+                ['Yan Chai Hospital Lan Chi Pat Memorial Secondary School', '仁濟醫院靚次伯紀念中學', 'Aided', 'CMI'],
+                ['Yan Chai Hospital Wong Wha San Secondary School', '仁濟醫院王華湘中學', 'Aided', 'EMI']
+            ],
+            'Islands': [
+                ['Buddhist Fat Ho Memorial College', '佛教筏可紀念中學', 'Aided', 'CMI/EMI'],
+                ['Caritas Charles Vath College', '明愛華德中書院', 'Aided', 'CMI'],
+                ['Discovery Bay International School', '愉景灣國際學校', 'Private', 'EMI'],
+                ['Discovery College (ESF)', '英基智新書院', 'Private', 'EMI'],
+                ['Ho Yu College and Primary School (Sponsored by Sik Sik Yuen)', '嗇色園主辦可譽中學暨可譽小學', 'Aided', 'CMI/EMI'],
+                ['Ling Liang Church E Wun Secondary School', '靈糧堂怡文中學', 'Aided', 'CMI'],
+                ['New Territories Heung Yee Kuk Southern District Secondary School', '新界鄉議局南約區中學', 'Gov', 'CMI']
+            ]
+        };
+
+        // Build complete 450+ school directory
+        const HK_SCHOOLS = (() => {
+            const list = [...CURATED_HK_SCHOOLS];
+            let autoCounter = 1;
+            Object.entries(DISTRICT_ADDITIONAL_SCHOOLS).forEach(([district, entries]) => {
+                entries.forEach(([nameEn, nameZh, type, moi]) => {
+                    const cleanEn = nameEn.split('/').pop().trim();
+                    const initials = cleanEn
+                        .replace(/[^A-Za-z\s]/g, '')
+                        .split(/\s+/)
+                        .filter(w => w.length > 0 && !['of', 'the', 'and', 'for', 'in'].includes(w.toLowerCase()))
+                        .map(w => w[0].toUpperCase())
+                        .join('')
+                        .slice(0, 6) || `HK${autoCounter}`;
+
+                    list.push({
+                        id: `hk_sch_${autoCounter++}`,
+                        code: initials,
+                        nameEn: cleanEn,
+                        nameZh,
+                        district,
+                        type,
+                        moi,
+                        track: `${moi} • ${type} Junior Secondary`
+                    });
+                });
+            });
+            return list;
+        })();
+
+        // ==========================================
+        // 3. AUTHENTIC JUNIOR SECONDARY (S1-S3) QUESTION BANK FOR EVERY SUBJECT
+        // ==========================================
+        const QUESTION_BANK = {
+            chinese: {
+                id: 'chinese',
+                label: '中國語文 (Chinese Language)',
+                category: 'Core Languages & Maths',
+                S1: [
+                    {
+                        topic: '中一中文 • 修辭手法辨析',
+                        q: '試指出下列句子運用了哪一種修辭手法：\n\n「桃樹、杏樹、梨樹，你不讓我，我不讓你，都開滿了花趕趟兒。」（朱自清《春》）',
+                        options: ['擬人', '借代', '反語', '設問'],
+                        answer: 0,
+                        explanation: '作者賦予果樹人的動作與情態（「你不讓我，我不讓你」），屬於「擬人」法，生動寫出百花競放的春意。',
+                        mistake: '誤選「借代」；句中直接寫出桃樹、杏樹，並非用相關事物代替本體。'
+                    },
+                    {
+                        topic: '中一中文 • 描寫手法',
+                        q: '「他緊張得手心冒汗，雙腿微微發抖，連說話的聲音也變得結結巴巴。」這句運用了哪兩種人物描寫手法？',
+                        options: ['行動描寫與語言描寫', '肖像描寫與心理描寫', '景物描寫與側面描寫', '語言描寫與肖像描寫'],
+                        answer: 0,
+                        explanation: '「手心冒汗、雙腿發抖」是行動（動作）描寫，「說話結結巴巴」是語言描寫。',
+                        mistake: '將「結結巴巴」誤當作心理描寫（心理描寫是直接寫出內心想法）。'
+                    }
+                ],
+                S2: [
+                    {
+                        topic: '中二中文 • 文言實詞《愛蓮說》',
+                        q: '周敦頤《愛蓮說》：「予獨愛蓮之出淤泥而不染，濯清漣而不妖。」\n\n句中「濯」字的意思是：',
+                        options: ['洗滌', '照耀', '擺動', '生長'],
+                        answer: 0,
+                        explanation: '「濯」（粵音：zok6）解作「洗滌」，「濯清漣」即在清澈的水波中洗滌。',
+                        mistake: '將「濯」誤解為「跳躍」或「照耀」。'
+                    },
+                    {
+                        topic: '中二中文 • 說明方法辨析',
+                        q: '「趙州橋非常雄偉，全長50.82米，兩端寬9.6米，中部略窄，寬9米。」這句主要運用了哪一種說明方法？',
+                        options: ['列數字（數字說明）', '打比方（比喻說明）', '舉例子（舉例說明）', '下定義（定義說明）'],
+                        answer: 0,
+                        explanation: '句中列舉了50.82米、9.6米、9米等精確數據，準確說明趙州橋的規模，屬於「列數字」。',
+                        mistake: '混淆「列數字」與「作比較」（句中沒有與其他橋樑比較）。'
+                    }
+                ],
+                S3: [
+                    {
+                        topic: '中三中文 • 議論文論證方法',
+                        q: '文章先指出「懶惰使人退步，如逆水行舟，不進則退」，藉水流與行船的關係說明求學不可懈怠。這運用了哪一種論證方法？',
+                        options: ['比喻論證', '舉例論證', '對比論證', '引用論證'],
+                        answer: 0,
+                        explanation: '用具體淺顯的事物（「逆水行舟」）作比喻，來證明抽象的道理（「求學不可懈怠」），屬於「比喻論證」。',
+                        mistake: '誤選「舉例論證」；舉例論證必須舉出真實歷史人物或生活事例，而非比喻。'
+                    },
+                    {
+                        topic: '中三中文 • 文言虛詞「之」字用法',
+                        q: '下列哪一句中的「之」字用作代詞，解作「他／它」？',
+                        options: ['學而時習之，不亦說乎？', '予獨愛蓮之出淤泥而不染。', '水陸草木之花，可愛者甚蕃。', '送孟浩然之廣陵。'],
+                        answer: 0,
+                        explanation: '「學而時習之」的「之」是代詞，指代所學的知識；B項助詞取消句子獨立性；C項助詞「的」；D項動詞「往、去」。',
+                        mistake: '未有分辨「之」作為代詞、結構助詞與動詞的不同詞性。'
+                    }
+                ]
+            },
+            english: {
+                id: 'english',
+                label: 'English Language (英國語文)',
+                category: 'Core Languages & Maths',
+                S1: [
+                    {
+                        topic: 'Form 1 English • Tenses (Simple Past vs Past Continuous)',
+                        q: 'Choose the correct verb forms:\n\n"While I ________ my homework last night, the power suddenly ________ out."',
+                        options: ['was doing / went', 'did / was going', 'am doing / goes', 'have done / went'],
+                        answer: 0,
+                        explanation: 'Use Past Continuous ("was doing") for a longer background action in progress, and Simple Past ("went") for a sudden short action that interrupted it.',
+                        mistake: 'Using Simple Past for both actions ("did / went"), losing the sense of an interrupted ongoing action.'
+                    },
+                    {
+                        topic: 'Form 1 English • Adjectives (-ed vs -ing)',
+                        q: 'Complete the sentence:\n\n"The science experiment was so ________ that all the Form 1 students felt ________."',
+                        options: ['exciting / excited', 'excited / exciting', 'exciting / exciting', 'excited / excited'],
+                        answer: 0,
+                        explanation: '-ing adjectives ("exciting") describe the thing/situation causing the feeling; -ed adjectives ("excited") describe how people feel.',
+                        mistake: 'Reversing -ed and -ing when describing things versus people.'
+                    }
+                ],
+                S2: [
+                    {
+                        topic: 'Form 2 English • Past Perfect Tense',
+                        q: 'Choose the correct verb form to complete the sentence:\n\n"By the time we arrived at the MTR station, the last train ________ already."',
+                        options: ['had left', 'has left', 'was leaving', 'leaves'],
+                        answer: 0,
+                        explanation: 'Past Perfect ("had + past participle") shows that one past action ("the train left") happened before another past action ("we arrived").',
+                        mistake: 'Using Present Perfect ("has left") when the entire context is in the past tense.'
+                    },
+                    {
+                        topic: 'Form 2 English • Type 2 Conditionals',
+                        q: 'Complete the Type 2 Conditional sentence:\n\n"If I ________ more free time after school, I would join the school debating team."',
+                        options: ['had', 'have', 'will have', 'am having'],
+                        answer: 0,
+                        explanation: 'Type 2 Conditionals describe an unreal or unlikely present situation: If + Simple Past ("had"), ... would + base verb.',
+                        mistake: 'Putting "would" inside the if-clause ("If I would have...").'
+                    }
+                ],
+                S3: [
+                    {
+                        topic: 'Form 3 English • Passive Voice in Past Tense',
+                        q: 'Rewrite into the Passive Voice:\n\n"The Hong Kong Observatory issued the Tropical Cyclone Warning Signal No. 8 at 6:00 a.m."',
+                        options: [
+                            'The Tropical Cyclone Warning Signal No. 8 was issued by the Hong Kong Observatory at 6:00 a.m.',
+                            'The Tropical Cyclone Warning Signal No. 8 is issued by the Hong Kong Observatory at 6:00 a.m.',
+                            'The Tropical Cyclone Warning Signal No. 8 issued by the Hong Kong Observatory at 6:00 a.m.',
+                            'The Tropical Cyclone Warning Signal No. 8 has issued by the Hong Kong Observatory at 6:00 a.m.'
+                        ],
+                        answer: 0,
+                        explanation: 'Simple Past active ("issued") becomes Simple Past passive ("was/were + past participle" → "was issued").',
+                        mistake: 'Forgetting the auxiliary verb "was" or changing the tense to present ("is issued").'
+                    },
+                    {
+                        topic: 'Form 3 English • Connectives of Contrast',
+                        q: 'Choose the most suitable connective:\n\n"________ the heavy rain, the inter-school athletics meet went ahead as scheduled."',
+                        options: ['Despite', 'Although', 'However', 'Because'],
+                        answer: 0,
+                        explanation: '"Despite" (or "In spite of") is followed by a noun phrase ("the heavy rain"), whereas "Although" must be followed by a full clause (subject + verb).',
+                        mistake: 'Using "Although" directly before a noun phrase without a verb.'
+                    }
+                ]
+            },
+            maths: {
+                id: 'maths',
+                label: 'Mathematics (數學)',
+                category: 'Core Languages & Maths',
+                S1: [
+                    {
+                        topic: 'Form 1 Maths • Percentages (Profit & Discount)',
+                        q: 'A school backpack marked at $400 is sold at a 25% discount. If the shop still makes a profit of $60, find the cost price of the backpack.',
+                        options: ['$240', '$300', '$260', '$100'],
+                        answer: 0,
+                        explanation: 'Selling price = $400 × (1 - 25%) = $300. Since Profit = Selling Price - Cost Price, Cost Price = $300 - $60 = $240.',
+                        mistake: 'Stopping at $300 (the selling price) instead of subtracting the $60 profit to find the cost price.'
+                    },
+                    {
+                        topic: 'Form 1 Maths • Linear Equations',
+                        q: 'Solve the equation: 3(2x - 5) = 4x + 7.',
+                        options: ['x = 11', 'x = 6', 'x = -4', 'x = 4'],
+                        answer: 0,
+                        explanation: 'Expand brackets: 6x - 15 = 4x + 7 ⇒ 6x - 4x = 7 + 15 ⇒ 2x = 22 ⇒ x = 11.',
+                        mistake: 'Forgetting to multiply -5 by 3 when expanding 3(2x - 5).'
+                    }
+                ],
+                S2: [
+                    {
+                        topic: 'Form 2 Maths • Algebraic Identities & Factorisation',
+                        q: 'Factorise 9x² - 16y² completely.',
+                        options: ['(3x + 4y)(3x - 4y)', '(9x + 16y)(9x - 16y)', '(3x - 4y)²', '3(x + 4y)(x - 4y)'],
+                        answer: 0,
+                        explanation: 'Using the Difference of Two Squares identity a² - b² = (a + b)(a - b): 9x² - 16y² = (3x)² - (4y)² = (3x + 4y)(3x - 4y).',
+                        mistake: 'Forgetting to take the square roots of 9 and 16, or confusing a² - b² with (a - b)².'
+                    },
+                    {
+                        topic: 'Form 2 Maths • Pythagoras’ Theorem',
+                        q: 'In right-angled △ABC with ∠B = 90°, AB = 8 cm and AC = 17 cm. Find the length of BC.',
+                        options: ['15 cm', '25 cm', '9 cm', '13 cm'],
+                        answer: 0,
+                        explanation: 'AC is the hypotenuse (opposite ∠B = 90°). By Pythagoras’ Theorem, BC = √(17² - 8²) = √(289 - 64) = √225 = 15 cm.',
+                        mistake: 'Adding 17² + 8² instead of subtracting when finding a shorter side.'
+                    }
+                ],
+                S3: [
+                    {
+                        topic: 'Form 3 Maths • Laws of Indices',
+                        q: 'Simplify (2x³y²)³ ÷ (4x⁵y⁴).',
+                        options: ['2x⁴y²', '2x⁴y', '6x⁴y²', '2x²y²'],
+                        answer: 0,
+                        explanation: '(2x³y²)³ = 8x⁹y⁶. Dividing by 4x⁵y⁴ gives (8 ÷ 4) · x^(9-5) · y^(6-4) = 2x⁴y².',
+                        mistake: 'Forgetting to cube the coefficient 2 (writing 2x⁹y⁶ instead of 8x⁹y⁶).'
+                    },
+                    {
+                        topic: 'Form 3 Maths • Coordinate Geometry of Straight Lines',
+                        q: 'Line L₁ passes through A(1, 2) and B(5, 10). If Line L₂ is perpendicular to L₁, what is the slope of L₂?',
+                        options: ['-1/2', '2', '-2', '1/2'],
+                        answer: 0,
+                        explanation: 'Slope of L₁ = (10 - 2) / (5 - 1) = 8 / 4 = 2. For perpendicular lines, m₁ × m₂ = -1, so m₂ = -1/2.',
+                        mistake: 'Forgetting the negative sign (writing +1/2 instead of -1/2).'
+                    }
+                ]
+            },
+            putonghua: {
+                id: 'putonghua',
+                label: 'Putonghua (普通話)',
+                category: 'Core Languages & Maths',
+                S1: [
+                    {
+                        topic: '中一普通話 • 漢語拼音拼寫規則',
+                        q: '聲母「j、q、x」與韻母「ü」相拼時，下列哪一個拼音寫法是完全正確的？',
+                        options: ['ju、qu、xu（省去兩點）', 'jü、qü、xü（保留兩點）', 'jyu、qyu、xyu', 'jiu、qiu、xiu'],
+                        answer: 0,
+                        explanation: '根據《漢語拼音方案》，j、q、x 與 ü 相拼時，ü 上的兩點要省寫，寫作 ju、qu、xu（而 n、l 與 ü 相拼則保留兩點，如 nü、lü）。',
+                        mistake: '混淆「j/q/x + ü」與「n/l + ü」的省寫規則。'
+                    }
+                ],
+                S2: [
+                    {
+                        topic: '中二普通話 • 「一」和「不」的變調',
+                        q: '在詞語「一定（yī dìng）」和「不去（bù qù）」中，「一」和「不」的實際讀音聲調分別是：',
+                        options: ['都讀第二聲（陽平：yí dìng、bú qù）', '都讀第四聲（去聲）', '都讀第一聲（陰平）', '一讀第四聲，不讀第二聲'],
+                        answer: 0,
+                        explanation: '「一」和「不」在第四聲（去聲）字前面時，一律變讀為第二聲（陽平），即 yí dìng、bú qù。',
+                        mistake: '按本調讀成 yī dìng 或 bù qù。'
+                    }
+                ],
+                S3: [
+                    {
+                        topic: '中三普通話 • 粵普詞彙對照',
+                        q: '粵語中日常所說的「雪櫃」，在規範普通話中應該說成：',
+                        options: ['冰箱（電冰箱）', '冷櫃', '雪箱', '冰庫'],
+                        answer: 0,
+                        explanation: '粵語「雪櫃」對應普通話的「冰箱」或「電冰箱」；粵語「冷氣機」對應普通話「空調」。',
+                        mistake: '直接將粵語字面直譯為「雪櫃」。'
+                    }
+                ]
+            },
+            science: {
+                id: 'science',
+                label: 'Integrated Science (綜合科學 S1–S2)',
+                category: 'Junior Sciences',
+                S1: [
+                    {
+                        topic: 'Form 1 Science • Plant vs Animal Cells',
+                        q: 'Which two structures are present in green plant leaf cells but ABSENT in animal cheek cells?',
+                        options: ['Chloroplast & Cell wall', 'Cell membrane & Cytoplasm', 'Nucleus & Mitochondrion', 'Ribosome & Cell membrane'],
+                        answer: 0,
+                        explanation: 'Plant cells have chloroplasts (for photosynthesis) and a rigid cellulose cell wall (for support), whereas animal cells lack both.',
+                        mistake: 'Thinking animal cells lack a cell membrane or nucleus.'
+                    },
+                    {
+                        topic: 'Form 1 Science • Fair Test & Variables',
+                        q: 'A student investigates whether sugar dissolves faster in hot water than in cold water. What is the INDEPENDENT variable in this fair test?',
+                        options: ['Temperature of the water', 'Time taken for sugar to dissolve completely', 'Mass of sugar added', 'Volume of water used'],
+                        answer: 0,
+                        explanation: 'The independent variable is the factor you deliberately change (water temperature). Dissolving time is the dependent variable; sugar mass and water volume are controlled variables.',
+                        mistake: 'Confusing the independent variable (what you change) with the dependent variable (what you measure).'
+                    }
+                ],
+                S2: [
+                    {
+                        topic: 'Form 2 Science • Acids, Alkalis & Neutralisation',
+                        q: 'When dilute hydrochloric acid reacts with magnesium ribbon, a colourless gas is produced that gives a "pop" sound with a burning splint. What is this gas?',
+                        options: ['Hydrogen', 'Oxygen', 'Carbon dioxide', 'Nitrogen'],
+                        answer: 0,
+                        explanation: 'Acid + Reactive Metal → Salt + Hydrogen gas, which burns with a characteristic "pop" sound.',
+                        mistake: 'Confusing the hydrogen "pop" test with the glowing splint test for oxygen.'
+                    },
+                    {
+                        topic: 'Form 2 Science • Series vs Parallel Circuits',
+                        q: 'Two identical light bulbs are connected in PARALLEL to a battery. If one bulb burns out and breaks the branch, what happens to the other bulb?',
+                        options: ['It stays lit with the same brightness.', 'It goes out immediately.', 'It becomes half as bright.', 'It burns out too.'],
+                        answer: 0,
+                        explanation: 'In a parallel circuit, each branch has its own independent conducting path across the battery voltage, so the other bulb stays lit normally.',
+                        mistake: 'Applying series circuit behaviour (where all bulbs go out if one breaks) to a parallel circuit.'
+                    }
+                ],
+                S3: [
+                    {
+                        topic: 'Form 3 Science • Experimental Variables & Precision',
+                        q: 'Which apparatus is most suitable for accurately measuring 25.0 cm³ of dilute sodium hydroxide solution in a school laboratory?',
+                        options: ['Measuring cylinder (or Pipette)', 'Beaker', 'Conical flask', 'Test tube'],
+                        answer: 0,
+                        explanation: 'Beakers and conical flasks only give approximate volumes; a measuring cylinder or pipette is used for accurate volume measurement.',
+                        mistake: 'Using a beaker to measure exact liquid volumes.'
+                    }
+                ]
+            },
+            s3_physics: {
+                id: 's3_physics',
+                label: 'S3 Physics (中三物理)',
+                category: 'Junior Sciences',
+                S1: [],
+                S2: [],
+                S3: [
+                    {
+                        topic: 'Form 3 Physics • Optics (Reflection & Refraction)',
+                        q: 'When a light ray travels from air into a glass block at an angle of incidence of 40°, how does the ray bend at the air-glass boundary?',
+                        options: ['It bends towards the normal because light slows down in glass.', 'It bends away from the normal because light speeds up in glass.', 'It passes straight through without bending.', 'It undergoes total internal reflection.'],
+                        answer: 0,
+                        explanation: 'Glass is optically denser than air, so light slows down upon entering glass and bends towards the normal (angle of refraction < 40°).',
+                        mistake: 'Confusing air-to-glass (bends towards normal) with glass-to-air (bends away from normal).'
+                    },
+                    {
+                        topic: 'Form 3 Physics • Heat Transfer',
+                        q: 'Why is the freezer compartment usually placed at the TOP of a refrigerator?',
+                        options: ['Cold air is denser and sinks, setting up a convection current that cools the whole fridge.', 'Cold air rises to the top by radiation.', 'Heat travels downwards faster by conduction in air.', 'It prevents ice from melting.'],
+                        answer: 0,
+                        explanation: 'Air cooled by the top freezer contracts, becomes denser, and sinks while warmer air rises to be cooled, forming a natural convection current.',
+                        mistake: 'Saying "cold rises" instead of explaining density changes in convection.'
+                    }
+                ]
+            },
+            s3_chemistry: {
+                id: 's3_chemistry',
+                label: 'S3 Chemistry (中三化學)',
+                category: 'Junior Sciences',
+                S1: [],
+                S2: [],
+                S3: [
+                    {
+                        topic: 'Form 3 Chemistry • Atomic Structure & Periodic Table',
+                        q: 'An atom of Sodium (Na) has an atomic number of 11 and a mass number of 23. How many neutrons and electrons does a neutral Na atom have?',
+                        options: ['12 neutrons and 11 electrons', '11 neutrons and 12 electrons', '23 neutrons and 11 electrons', '12 neutrons and 23 electrons'],
+                        answer: 0,
+                        explanation: 'Atomic number = number of protons = 11. In a neutral atom, electrons = protons = 11. Neutrons = Mass number - Atomic number = 23 - 11 = 12.',
+                        mistake: 'Using the mass number (23) as the number of neutrons.'
+                    },
+                    {
+                        topic: 'Form 3 Chemistry • Planet Earth (Sea Water)',
+                        q: 'Which separation method is used to obtain pure water directly from sea water in a school laboratory?',
+                        options: ['Simple distillation', 'Filtration', 'Crystallisation', 'Sublimation'],
+                        answer: 0,
+                        explanation: 'Distillation boils sea water into steam and condenses the pure water vapour back into liquid distillate, leaving dissolved salts behind.',
+                        mistake: 'Choosing filtration—dissolved salt ions pass right through filter paper.'
+                    }
+                ]
+            },
+            s3_biology: {
+                id: 's3_biology',
+                label: 'S3 Biology (中三生物)',
+                category: 'Junior Sciences',
+                S1: [],
+                S2: [],
+                S3: [
+                    {
+                        topic: 'Form 3 Biology • Food Tests',
+                        q: 'A student adds Benedict’s solution to a food sample and heats the mixture in a boiling water bath for 5 minutes. A brick-red precipitate forms. What nutrient is present?',
+                        options: ['Reducing sugar (e.g. glucose)', 'Starch', 'Protein', 'Lipid (fat)'],
+                        answer: 0,
+                        explanation: 'Benedict’s test detects reducing sugars (turning from blue to a brick-red precipitate upon heating). Starch is tested with iodine solution (blue-black).',
+                        mistake: 'Confusing Benedict’s test (reducing sugar) with the Iodine test (starch).'
+                    },
+                    {
+                        topic: 'Form 3 Biology • Human Digestion',
+                        q: 'Where does the chemical digestion of starch begin in the human alimentary canal?',
+                        options: ['Mouth cavity (by salivary amylase)', 'Stomach (by pepsin)', 'Small intestine (by lipase)', 'Large intestine'],
+                        answer: 0,
+                        explanation: 'Salivary glands secrete saliva containing salivary amylase, which begins breaking down starch into maltose inside the mouth cavity.',
+                        mistake: 'Thinking all digestion begins in the stomach (the stomach digests proteins, not starch).'
+                    }
+                ]
+            },
+            ces: {
+                id: 'ces',
+                label: 'Citizenship, Econ & Society (公民、經濟與社會科)',
+                category: 'Humanities & Citizenship',
+                S1: [
+                    {
+                        topic: '中一公經社 • 個人理財：需要與想要',
+                        q: '中學生在編製個人財政預算時，應優先分配零用錢予下列哪一項？',
+                        options: ['「需要」（如午膳費、上學交通費及文具）', '「想要」（如限量版波鞋及最新款遊戲機）', '先消費所有零用錢，剩餘才儲蓄', '向同學借貸購買潮流物品'],
+                        answer: 0,
+                        explanation: '正確理財原則是「先儲蓄、後消費」，並優先應付日常生活必需的「需要」（Needs），再量力考慮「想要」（Wants）。',
+                        mistake: '混淆維持基本生活的「需要」與提升享受的「想要」。'
+                    }
+                ],
+                S2: [
+                    {
+                        topic: '中二公經社 • 《基本法》與特區自治權',
+                        q: '根據《中華人民共和國香港特別行政區基本法》，香港特別行政區享有下列哪一項權力？',
+                        options: ['獨立的司法權和終審權', '外交事務管理權', '駐軍防務管理權', '修改《中華人民共和國憲法》權'],
+                        answer: 0,
+                        explanation: '《基本法》第二條規定香港特別行政區享有行政管理權、立法權、獨立的司法權和終審權；外交及防務則由中央人民政府負責。',
+                        mistake: '混淆中央對特區的權力與特區的高度自治權。'
+                    }
+                ],
+                S3: [
+                    {
+                        topic: '中三公經社 • 粵港澳大灣區發展',
+                        q: '「粵港澳大灣區」由香港、澳門兩個特別行政區，以及廣東省多少個珠三角城市組成？',
+                        options: ['9個城市（合稱「9+2」）', '5個城市', '12個城市', '7個城市'],
+                        answer: 0,
+                        explanation: '粵港澳大灣區包括香港、澳門兩個特區，以及廣州、深圳、珠海、佛山、惠州、東莞、中山、江門、肇慶9個廣東省城市。',
+                        mistake: '誤記為7個或10個城市。'
+                    }
+                ]
+            },
+            chinese_history: {
+                id: 'chinese_history',
+                label: 'Chinese History (中國歷史)',
+                category: 'Humanities & Citizenship',
+                S1: [
+                    {
+                        topic: '中一中史 • 秦始皇中央集權措施',
+                        q: '秦始皇統一六國後，在地方上廢除分封制，全面推行哪一項行政制度？',
+                        options: ['郡縣制', '行省制', '三省六部制', '猛安謀克制'],
+                        answer: 0,
+                        explanation: '秦始皇採納李斯建議，廢除西周以來的分封制，全國分為三十六郡，郡下設縣，長官由朝廷直接任免。',
+                        mistake: '混淆秦朝的「郡縣制」與元朝的「行省制」。'
+                    }
+                ],
+                S2: [
+                    {
+                        topic: '中二中史 • 隋唐制度',
+                        q: '隋文帝及隋煬帝時期正式創立了哪一項選拔官吏的制度，打破了魏晉以來世族壟斷仕途的局面？',
+                        options: ['科舉制', '九品中正制', '察舉制', '世襲制'],
+                        answer: 0,
+                        explanation: '隋代創立科舉制，以分科考試選拔人才，使寒門子弟也能憑真才實學晉身仕途。',
+                        mistake: '誤選魏晉南北朝時期的「九品中正制」。'
+                    }
+                ],
+                S3: [
+                    {
+                        topic: '中三中史 • 《南京條約》與香港',
+                        q: '1842年清政府與英國簽訂《南京條約》，割讓了香港哪一部分？',
+                        options: ['香港島', '九龍半島界限街以南', '新界及離島', '昂船洲'],
+                        answer: 0,
+                        explanation: '1842年《南京條約》割讓香港島；1860年《北京條約》割讓九龍半島界限街以南；1898年《展拓香港界址專條》租借新界99年。',
+                        mistake: '混淆三條條約的年份與對應地理範圍。'
+                    }
+                ]
+            },
+            history: {
+                id: 'history',
+                label: 'World History (世界歷史)',
+                category: 'Humanities & Citizenship',
+                S1: [
+                    {
+                        topic: 'Form 1 History • Ancient Civilisations',
+                        q: 'Which ancient civilisation developed along the Nile River and built the Great Pyramids of Giza?',
+                        options: ['Ancient Egypt', 'Mesopotamia', 'Ancient Greece', 'Ancient Rome'],
+                        answer: 0,
+                        explanation: 'Ancient Egyptian civilisation flourished along the Nile River in North Africa, famous for pharaohs, hieroglyphics, and pyramids.',
+                        mistake: 'Confusing the Nile River (Egypt) with the Tigris and Euphrates rivers (Mesopotamia).'
+                    }
+                ],
+                S2: [
+                    {
+                        topic: 'Form 2 History • The Renaissance',
+                        q: 'In which European country did the Renaissance begin in the 14th century?',
+                        options: ['Italy', 'Britain', 'France', 'Germany'],
+                        answer: 0,
+                        explanation: 'The Renaissance began in wealthy Italian city-states such as Florence and Venice, which preserved classical Greco-Roman heritage and funded artists.',
+                        mistake: 'Confusing the birthplace of the Renaissance (Italy) with the Industrial Revolution (Britain).'
+                    }
+                ],
+                S3: [
+                    {
+                        topic: 'Form 3 History • First World War (WWI)',
+                        q: 'Which event in June 1914 was the immediate trigger that sparked the outbreak of the First World War?',
+                        options: ['The assassination of Archduke Franz Ferdinand in Sarajevo', 'The German invasion of Poland', 'The bombing of Pearl Harbor', 'The signing of the Treaty of Versailles'],
+                        answer: 0,
+                        explanation: 'The assassination of Austro-Hungarian heir Archduke Franz Ferdinand in Sarajevo on 28 June 1914 triggered the alliance system into WWI (invading Poland started WWII).',
+                        mistake: 'Confusing the trigger of WWI (Sarajevo 1914) with WWII (Poland 1939).'
+                    }
+                ]
+            },
+            geography: {
+                id: 'geography',
+                label: 'Geography (地理)',
+                category: 'Humanities & Citizenship',
+                S1: [
+                    {
+                        topic: 'Form 1 Geography • Map Reading (Grid References)',
+                        q: 'When giving a 4-figure or 6-figure grid reference on a Hong Kong map, which coordinate do you read FIRST?',
+                        options: ['Eastings (vertical grid lines, read from left to right)', 'Northings (horizontal grid lines, read from bottom to top)', 'Contour height in metres', 'Compass bearing from North'],
+                        answer: 0,
+                        explanation: 'Remember "Along the corridor (Eastings), then up the stairs (Northings)"—always read Eastings first, followed by Northings.',
+                        mistake: 'Reversing Northings and Eastings when locating a map feature.'
+                    }
+                ],
+                S2: [
+                    {
+                        topic: 'Form 2 Geography • Map Scale Calculation',
+                        q: 'On a map with a representative fraction (RF) scale of 1:20,000, a straight road measures 5 cm. What is the actual ground distance?',
+                        options: ['1,000 m (1 km)', '100 m', '10 km', '200 m'],
+                        answer: 0,
+                        explanation: '1 cm on the map represents 20,000 cm = 200 m in reality. Therefore, 5 cm × 200 m = 1,000 m = 1 km.',
+                        mistake: 'Forgetting to divide by 100 when converting centimetres to metres.'
+                    }
+                ],
+                S3: [
+                    {
+                        topic: 'Form 3 Geography • Natural Hazards & Plate Tectonics',
+                        q: 'Why does Hong Kong rarely experience destructive earthquakes compared to Japan or Taiwan?',
+                        options: ['Hong Kong lies inside the Eurasian Plate, far away from active plate boundaries.', 'Hong Kong sits on a conservative transform fault.', 'Hong Kong has granite hills that absorb seismic waves.', 'Hong Kong is surrounded by the South China Sea.'],
+                        answer: 0,
+                        explanation: 'Hong Kong is located in the stable interior of the Eurasian Plate, whereas Japan and Taiwan lie directly along the circum-Pacific destructive plate boundary.',
+                        mistake: 'Thinking Hong Kong sits directly on a major plate boundary.'
+                    }
+                ]
+            },
+            ict: {
+                id: 'ict',
+                label: 'Computer Literacy / ICT (普通電腦科)',
+                category: 'Tech, Arts & Practical',
+                S1: [
+                    {
+                        topic: 'Form 1 ICT • Hardware (Input vs Output)',
+                        q: 'Which of the following devices is an INPUT device?',
+                        options: ['Barcode scanner', 'Laser printer', 'Monitor screen', 'Stereo speaker'],
+                        answer: 0,
+                        explanation: 'A barcode scanner sends data into the computer (Input), whereas printers, monitors, and speakers present processed results (Output).',
+                        mistake: 'Confusing input devices with output devices.'
+                    }
+                ],
+                S2: [
+                    {
+                        topic: 'Form 2 ICT • Binary Numbers',
+                        q: 'Convert the binary number 10110₂ into a denary (base-10) number.',
+                        options: ['22', '26', '18', '14'],
+                        answer: 0,
+                        explanation: '10110₂ = 1×16 + 0×8 + 1×4 + 1×2 + 0×1 = 16 + 4 + 2 = 22.',
+                        mistake: 'Starting place values from 2¹ instead of 2⁰ on the rightmost bit.'
+                    }
+                ],
+                S3: [
+                    {
+                        topic: 'Form 3 ICT • Python Programming Logic',
+                        q: 'What is the output of the following Python code?\n\nx = 7\nif x % 2 == 0:\n    print("Even")\nelse:\n    print("Odd")',
+                        options: ['Odd', 'Even', '1', 'Error'],
+                        answer: 0,
+                        explanation: 'The modulo operator (%) finds the remainder of division: 7 % 2 equals 1 (not 0), so the else branch runs and prints "Odd".',
+                        mistake: 'Confusing % (remainder) with / (division).'
+                    }
+                ]
+            },
+            tl: {
+                id: 'tl',
+                label: 'Technology & Living (科技與生活)',
+                category: 'Tech, Arts & Practical',
+                S1: [
+                    {
+                        topic: 'Form 1 Technology & Living • Food Pyramid',
+                        q: 'According to the Hong Kong Healthy Eating Food Pyramid, which food group should we eat the MOST of every day?',
+                        options: ['Grains (e.g. rice, noodles, bread)', 'Meat, fish, eggs & alternatives', 'Milk & alternatives', 'Fat/oil, salt & sugar'],
+                        answer: 0,
+                        explanation: 'Grains form the base of the Food Pyramid and provide our main source of carbohydrates for daily energy.',
+                        mistake: 'Selecting meat or dairy instead of grains at the base of the pyramid.'
+                    }
+                ],
+                S2: [
+                    {
+                        topic: 'Form 2 Technology & Living • Nutrients',
+                        q: 'Which nutrient is primarily needed for the growth and repair of body tissues in growing adolescents?',
+                        options: ['Proteins', 'Dietary fibre', 'Saturated fats', 'Simple sugars'],
+                        answer: 0,
+                        explanation: 'Proteins provide amino acids essential for building and repairing muscles, skin, and body cells during puberty.',
+                        mistake: 'Confusing proteins (body building/repair) with carbohydrates (energy).'
+                    }
+                ],
+                S3: [
+                    {
+                        topic: 'Form 3 Technology & Living • Consumer Rights',
+                        q: 'In Hong Kong, which statutory body protects consumers against unfair trade practices and publishes product safety tests in "CHOICE" magazine?',
+                        options: ['The Consumer Council (消費者委員會)', 'The Hong Kong Monetary Authority', 'The Companies Registry', 'The Inland Revenue Department'],
+                        answer: 0,
+                        explanation: 'The Hong Kong Consumer Council promotes consumer protection and publishes monthly product test reports in CHOICE (《選擇》月刊).',
+                        mistake: 'Confusing the Consumer Council with financial regulators.'
+                    }
+                ]
+            },
+            visual_arts: {
+                id: 'visual_arts',
+                label: 'Visual Arts (視覺藝術)',
+                category: 'Tech, Arts & Practical',
+                S1: [
+                    {
+                        topic: 'Form 1 Visual Arts • Colour Theory',
+                        q: 'Which pair of colours are COMPLEMENTARY colours on the traditional colour wheel?',
+                        options: ['Blue and Orange', 'Red and Orange', 'Blue and Green', 'Yellow and Green'],
+                        answer: 0,
+                        explanation: 'Complementary colours sit directly opposite each other on the colour wheel (Blue–Orange, Red–Green, Yellow–Purple) and create strong visual contrast.',
+                        mistake: 'Confusing complementary colours with analogous (adjacent) colours.'
+                    }
+                ],
+                S2: [
+                    {
+                        topic: 'Form 2 Visual Arts • Principles of Design',
+                        q: 'When an artist arranges visual elements equally on both sides of a central axis to create stability and harmony, which principle is used?',
+                        options: ['Symmetrical balance', 'Asymmetrical rhythm', 'Perspective distortion', 'Monochromatic contrast'],
+                        answer: 0,
+                        explanation: 'Symmetrical (formal) balance mirrors elements evenly across a central axis.',
+                        mistake: 'Confusing symmetrical balance with asymmetrical balance.'
+                    }
+                ],
+                S3: [
+                    {
+                        topic: 'Form 3 Visual Arts • Art Criticism',
+                        q: 'When writing an art appreciation critique, what should you do FIRST before interpreting the artist’s message or judging the artwork?',
+                        options: ['Objectively describe what you see (subject matter, medium, colours, shapes)', 'State whether you like or dislike the painting', 'Guess the price of the artwork', 'Compare it with unrelated sculptures'],
+                        answer: 0,
+                        explanation: 'Objective description comes first in art criticism so your later analysis and interpretation are grounded in visual evidence.',
+                        mistake: 'Jumping straight to personal opinion without describing visual facts.'
+                    }
+                ]
+            },
+            music: {
+                id: 'music',
+                label: 'Music (音樂)',
+                category: 'Tech, Arts & Practical',
+                S1: [
+                    {
+                        topic: 'Form 1 Music • Western Orchestra Families',
+                        q: 'Which of the following instruments belongs to the WOODWIND family in a Western symphony orchestra?',
+                        options: ['Clarinet', 'Trumpet', 'Viola', 'Timpani'],
+                        answer: 0,
+                        explanation: 'The clarinet is a single-reed woodwind instrument; trumpet is brass, viola is string, and timpani is percussion.',
+                        mistake: 'Thinking all metal-bodied instruments (like the flute) are brass instruments.'
+                    }
+                ],
+                S2: [
+                    {
+                        topic: 'Form 2 Music • Chinese Musical Instruments',
+                        q: 'The Erhu (二胡) belongs to which category of traditional Chinese musical instruments?',
+                        options: ['Bowed strings (拉弦樂器)', 'Plucked strings (彈撥樂器)', 'Wind instruments (吹管樂器)', 'Percussion instruments (打擊樂器)'],
+                        answer: 0,
+                        explanation: 'The Erhu is a two-stringed bowed instrument (拉弦樂器), whereas the Pipa and Guzheng are plucked strings (彈撥樂器).',
+                        mistake: 'Confusing bowed strings (Erhu) with plucked strings (Pipa).'
+                    }
+                ],
+                S3: [
+                    {
+                        topic: 'Form 3 Music • Musical Forms',
+                        q: 'Which musical structure is represented by the pattern "A – B – A", where the opening section returns after a contrasting middle section?',
+                        options: ['Ternary Form (三段體)', 'Binary Form (二段體)', 'Rondo Form (迴旋曲式)', 'Theme and Variations (變奏曲式)'],
+                        answer: 0,
+                        explanation: 'Ternary form has three sections (A–B–A), whereas Binary form has two (A–B) and Rondo form alternates (A–B–A–C–A).',
+                        mistake: 'Confusing Ternary Form (ABA) with Binary Form (AB).'
+                    }
+                ]
+            },
+            pe: {
+                id: 'pe',
+                label: 'Physical Education (體育)',
+                category: 'Tech, Arts & Practical',
+                S1: [
+                    {
+                        topic: 'Form 1 PE • Health-Related Fitness',
+                        q: 'Which component of physical fitness is tested by a 9-minute run or beep test in Hong Kong secondary schools?',
+                        options: ['Cardiorespiratory endurance (心肺耐力)', 'Flexibility (柔韌度)', 'Reaction time (反應時間)', 'Static balance (靜態平衡)'],
+                        answer: 0,
+                        explanation: 'Sustained running tests cardiorespiratory endurance—the ability of the heart and lungs to supply oxygen during prolonged exercise.',
+                        mistake: 'Confusing cardiorespiratory endurance with flexibility (tested by sit-and-reach).'
+                    }
+                ],
+                S2: [
+                    {
+                        topic: 'Form 2 PE • FITT Training Principle',
+                        q: 'In the FITT principle of exercise training, what does the letter "I" stand for?',
+                        options: ['Intensity (運動強度)', 'Interval (間歇)', 'Injury (創傷)', 'Immunity (免疫力)'],
+                        answer: 0,
+                        explanation: 'FITT stands for Frequency (頻率), Intensity (強度), Time (時間), and Type (種類).',
+                        mistake: 'Confusing Intensity with Interval.'
+                    }
+                ],
+                S3: [
+                    {
+                        topic: 'Form 3 PE • Sports Safety & First Aid',
+                        q: 'What is the recommended immediate first-aid treatment for a minor ankle sprain during a school basketball match?',
+                        options: ['R.I.C.E. (Rest, Ice, Compression, Elevation)', 'Immediate vigorous massage and hot compress', 'Continue sprinting to warm up the ankle', 'Tight tourniquet above the knee'],
+                        answer: 0,
+                        explanation: 'R.I.C.E. (Rest, Ice, Compression, Elevation) reduces internal bleeding, swelling, and pain in acute soft-tissue sprains.',
+                        mistake: 'Applying heat or massage immediately after an acute sprain, which worsens swelling.'
+                    }
+                ]
+            },
+            custom: {
+                id: 'custom',
+                label: 'My Notes (自訂溫習題)',
+                category: 'Custom',
+                S1: [],
+                S2: [],
+                S3: []
+            }
+        };
+
+        // ==========================================
+        // 4. STATE MANAGEMENT
+        // ==========================================
+        let state = {
+            selectedSchool: HK_SCHOOLS[0],
+            selectedDistrict: 'ALL',
+            selectedForm: 'S2',
+            activeTab: 'syllabus',
+            selectedCategory: 'All',
+            selectedDetailSubjectKey: null,
+            activeSubject: 'english',
+            questions: [],
+            currentIndex: 0,
+            correctCount: 0,
+            answered: false,
+            timedMode: false,
+            timerSeconds: 25,
+            timerInterval: null,
+            customNotes: []
+        };
+
+        let pomo = {
+            totalSeconds: 25 * 60,
+            remainingSeconds: 25 * 60,
+            running: false,
+            interval: null
+        };
+
+        window.onload = function () {
+            document.getElementById('school-count-label').textContent = HK_SCHOOLS.length;
+            loadLocalStorage();
+            applySchoolAndForm(state.selectedSchool, state.selectedForm, false);
+
+            document.addEventListener('click', (e) => {
+                const dropdown = document.getElementById('school-dropdown');
+                const input = document.getElementById('school-search-input');
+                if (!dropdown.contains(e.target) && e.target !== input) {
+                    dropdown.classList.add('hidden');
+                }
+            });
+        };
+
+        function loadLocalStorage() {
+            try {
+                const savedNotes = localStorage.getItem('hkstudy_middle_custom_notes');
+                if (savedNotes) state.customNotes = JSON.parse(savedNotes);
+
+                const savedSchoolId = localStorage.getItem('hkstudy_middle_school_id');
+                if (savedSchoolId) {
+                    const found = HK_SCHOOLS.find(s => s.id === savedSchoolId);
+                    if (found) state.selectedSchool = found;
+                }
+
+                const savedForm = localStorage.getItem('hkstudy_middle_form');
+                if (savedForm && ['S1', 'S2', 'S3'].includes(savedForm)) {
+                    state.selectedForm = savedForm;
+                    document.getElementById('form-year-select').value = savedForm;
+                }
+            } catch (e) {}
+            syncCustomNotes();
+            renderSavedNotesList();
+        }
+
+        // ==========================================
+        // 5. 18-DISTRICT SCHOOL SEARCH & JUNIOR FORM SELECTOR
+        // ==========================================
+        function onDistrictFilterChange(district) {
+            state.selectedDistrict = district;
+            const input = document.getElementById('school-search-input');
+            input.value = '';
+            input.focus();
+            filterSchools('');
+        }
+
+        function openSchoolDropdown() {
+            const currentVal = document.getElementById('school-search-input').value;
+            const isPrefilledCurrent = currentVal.startsWith(`${state.selectedSchool.code} — `);
+            filterSchools(isPrefilledCurrent ? '' : currentVal);
+        }
+
+        function clearSchoolSearch() {
+            const input = document.getElementById('school-search-input');
+            input.value = '';
+            input.focus();
+            filterSchools('');
+        }
+
+        function filterSchools(query) {
+            const dropdown = document.getElementById('school-dropdown');
+            const q = query.trim().toLowerCase();
+            dropdown.classList.remove('hidden');
+
+            let pool = HK_SCHOOLS;
+            if (state.selectedDistrict !== 'ALL') {
+                pool = pool.filter(s => s.district === state.selectedDistrict);
+            }
+
+            const matches = pool.filter(s =>
+                s.nameEn.toLowerCase().includes(q) ||
+                s.nameZh.toLowerCase().includes(q) ||
+                s.code.toLowerCase().includes(q) ||
+                s.district.toLowerCase().includes(q)
+            );
+
+            const displaySlice = matches.slice(0, 60);
+
+            let headerBar = `
+                <div class="px-4 py-2 bg-slate-50 text-[11px] font-medium text-slate-500 flex items-center justify-between">
+                    <span>Showing ${displaySlice.length} of ${matches.length} schools${state.selectedDistrict !== 'ALL' ? ` in ${escapeHTML(state.selectedDistrict)}` : ' across all 18 districts'}</span>
+                    <span>Type name or code</span>
+                </div>
+            `;
+
+            let html = displaySlice.map(s => `
+                <button type="button" onclick="selectSchoolById('${s.id}')" class="w-full px-4 py-2.5 text-left hover:bg-indigo-50/40 flex items-center justify-between gap-2 transition-colors">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-indigo-600 shrink-0">${escapeHTML(s.code)}</span>
+                            <span class="text-sm font-medium text-slate-900 truncate">${escapeHTML(s.nameEn)}</span>
+                        </div>
+                        <div class="text-xs text-slate-500 truncate mt-0.5">${escapeHTML(s.nameZh)}</div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="block text-[11px] font-medium text-slate-700">${escapeHTML(s.district)}</span>
+                        <span class="block text-[10px] text-slate-400">${escapeHTML(s.moi)} • ${escapeHTML(s.type)}</span>
+                    </div>
+                </button>
+            `).join('');
+
+            if (q.length >= 2 && !matches.some(m => m.code.toLowerCase() === q || m.nameEn.toLowerCase() === q)) {
+                const safeText = escapeHTML(query.trim());
+                html += `
+                    <button type="button" onclick="selectCustomSchool('${safeText.replace(/'/g, "\\'")}')" class="w-full px-4 py-2.5 text-left bg-indigo-50/60 hover:bg-indigo-50 text-xs font-medium text-indigo-700 flex items-center justify-between">
+                        <span>Use "${safeText}" (HK Junior Secondary S1–S3)</span>
+                        <span>Select →</span>
+                    </button>
+                `;
+            }
+
+            dropdown.innerHTML = matches.length > 0 || q.length >= 2
+                ? headerBar + html
+                : `<div class="px-4 py-4 text-xs text-slate-400 text-center">No matching school in this district. Try switching District to "All 18 Districts".</div>`;
+        }
+
+        function selectSchoolById(id) {
+            const school = HK_SCHOOLS.find(s => s.id === id);
+            if (!school) return;
+            document.getElementById('school-dropdown').classList.add('hidden');
+            applySchoolAndForm(school, state.selectedForm, true);
+        }
+
+        function selectCustomSchool(name) {
+            const customSchool = {
+                id: 'custom_school',
+                code: 'HK',
+                nameEn: name,
+                nameZh: '香港中學（初中課程）',
+                district: state.selectedDistrict === 'ALL' ? 'Hong Kong' : state.selectedDistrict,
+                type: 'Secondary',
+                moi: 'EMI / CMI',
+                track: 'HK Junior Secondary Curriculum (S1–S3)'
+            };
+            document.getElementById('school-dropdown').classList.add('hidden');
+            applySchoolAndForm(customSchool, state.selectedForm, true);
+        }
+
+        function onFormYearChange(formVal) {
+            applySchoolAndForm(state.selectedSchool, formVal, true);
+        }
+
+        function applySchoolAndForm(school, formVal, notify = true) {
+            state.selectedSchool = school;
+            state.selectedForm = formVal;
+            state.selectedDetailSubjectKey = null;
+
+            try {
+                localStorage.setItem('hkstudy_middle_school_id', school.id);
+                localStorage.setItem('hkstudy_middle_form', formVal);
+            } catch (e) {}
+
+            const formDisplayMap = {
+                S1: 'Form 1 (S1)',
+                S2: 'Form 2 (S2)',
+                S3: 'Form 3 (S3)'
+            };
+
+            document.getElementById('school-search-input').value = `${school.code} — ${school.nameEn}`;
+            document.getElementById('header-school-pill').textContent = `${school.code} • ${formDisplayMap[formVal]}`;
+            document.getElementById('school-code-badge').textContent = school.code;
+            document.getElementById('school-full-name').textContent = `${school.nameEn} (${school.nameZh})`;
+            document.getElementById('school-district-pill').textContent = school.district;
+            document.getElementById('school-track-info').textContent = school.track;
+            document.getElementById('syllabus-title').textContent = `${school.code} — ${formDisplayMap[formVal]} Middle School Subjects`;
+
+            closeSubjectDetail();
+            renderSyllabusCategoryPills();
+            renderSyllabusGrouped();
+            populateQuizSubjectDropdown();
+            populateNotesDatalist();
+
+            if (state.activeTab === 'quiz') {
+                startQuiz(state.activeSubject);
+            }
+
+            if (notify) {
+                showToast(`Switched to ${school.code} (${school.district}) • ${formDisplayMap[formVal]}`);
+            }
+        }
+
+        // ==========================================
+        // 6. TAB NAVIGATION & JUNIOR SYLLABUS RENDERING
+        // ==========================================
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+            const tabs = ['syllabus', 'quiz', 'notes'];
+
+            tabs.forEach(t => {
+                const viewEl = document.getElementById(`view-${t}`);
+                const btnEl = document.getElementById(`tab-btn-${t}`);
+                if (t === tabName) {
+                    viewEl.classList.remove('hidden');
+                    viewEl.classList.add('flex');
+                    btnEl.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-slate-900 shadow-xs flex items-center gap-2';
+                } else {
+                    viewEl.classList.add('hidden');
+                    viewEl.classList.remove('flex');
+                    btnEl.className = 'px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 flex items-center gap-2';
+                }
+            });
+
+            if (tabName === 'quiz' && state.questions.length === 0) {
+                startQuiz(state.activeSubject);
+            }
+        }
+
+        function setSyllabusCategory(cat) {
+            state.selectedCategory = cat;
+            renderSyllabusCategoryPills();
+            renderSyllabusGrouped();
+        }
+
+        function getActiveMiddleSchoolSubjects() {
+            // In S1-S2, separate S3 Physics/Chem/Bio are combined inside Integrated Science; in S3 all 3 separate sciences are displayed
+            if (state.selectedForm === 'S3') {
+                return MIDDLE_SCHOOL_SUBJECTS;
+            }
+            return MIDDLE_SCHOOL_SUBJECTS.filter(s => !['s3_physics', 's3_chemistry', 's3_biology'].includes(s.key));
+        }
+
+        function renderSyllabusCategoryPills() {
+            const container = document.getElementById('syllabus-category-pills');
+            const subjects = getActiveMiddleSchoolSubjects();
+            const categories = ['All', ...new Set(subjects.map(s => s.category))];
+
+            if (!categories.includes(state.selectedCategory)) {
+                state.selectedCategory = 'All';
+            }
+
+            container.innerHTML = categories.map(cat => {
+                const active = state.selectedCategory === cat;
+                const count = cat === 'All' ? subjects.length : subjects.filter(s => s.category === cat).length;
+                return `
+                    <button onclick="setSyllabusCategory('${cat.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                        active
+                            ? 'bg-slate-900 text-white'
+                            : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                    }">
+                        ${escapeHTML(cat)} <span class="opacity-70">(${count})</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderSyllabusGrouped() {
+            const container = document.getElementById('syllabus-grouped-container');
+            let subjects = getActiveMiddleSchoolSubjects();
+
+            if (state.selectedCategory !== 'All') {
+                subjects = subjects.filter(s => s.category === state.selectedCategory);
+            }
+
+            const groups = {};
+            subjects.forEach(s => {
+                if (!groups[s.category]) groups[s.category] = [];
+                groups[s.category].push(s);
+            });
+
+            container.innerHTML = Object.entries(groups).map(([catName, items]) => `
+                <div>
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">${escapeHTML(catName)}</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        ${items.map(subj => {
+                            const formTopics = subj.topicsByForm[state.selectedForm] || subj.topicsByForm.S2 || [];
+                            return `
+                                <div onclick="openSubjectDetail('${subj.key}')" class="bg-white border border-slate-200 hover:border-indigo-400 rounded-2xl p-4 sm:p-5 cursor-pointer transition-all group shadow-2xs flex flex-col justify-between gap-3">
+                                    <div>
+                                        <div class="flex items-start justify-between gap-2">
+                                            <h4 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors leading-snug">
+                                                ${escapeHTML(subj.title)}
+                                            </h4>
+                                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 shrink-0">${escapeHTML(state.selectedForm)}</span>
+                                        </div>
+                                        <p class="text-xs text-slate-500 mt-1.5 line-clamp-2">${escapeHTML(formTopics[0] || '')}</p>
+                                    </div>
+                                    <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+                                        <span class="text-slate-400 truncate max-w-[70%]">${escapeHTML(subj.papers.split('•')[0])}</span>
+                                        <button type="button" onclick="event.stopPropagation(); launchSubjectPractice('${subj.key}')" class="font-semibold text-indigo-600 hover:text-indigo-700 shrink-0">
+                                            Practice →
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openSubjectDetail(subjectKey) {
+            const subj = MIDDLE_SCHOOL_SUBJECTS.find(s => s.key === subjectKey);
+            if (!subj) return;
+
+            state.selectedDetailSubjectKey = subjectKey;
+            const formTopics = subj.topicsByForm[state.selectedForm] || subj.topicsByForm.S2 || [];
+
+            document.getElementById('detail-subject-category').textContent = subj.category;
+            document.getElementById('detail-school-badge').textContent = `${state.selectedSchool.code} • ${state.selectedForm} (${state.selectedSchool.moi})`;
+            document.getElementById('detail-subject-title').textContent = subj.title;
+            document.getElementById('detail-paper-breakdown').textContent = subj.papers;
+            document.getElementById('detail-topics-list').innerHTML = formTopics.map(t => `
+                <li class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-700 leading-relaxed flex items-start gap-2">
+                    <i class="fa-solid fa-check text-indigo-500 mt-0.5 text-[10px]"></i>
+                    <span>${escapeHTML(t)}</span>
+                </li>
+            `).join('');
+
+            const panel = document.getElementById('subject-detail-panel');
+            panel.classList.remove('hidden');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function closeSubjectDetail() {
+            document.getElementById('subject-detail-panel').classList.add('hidden');
+            state.selectedDetailSubjectKey = null;
+        }
+
+        function launchDetailSubjectPractice() {
+            if (state.selectedDetailSubjectKey) {
+                launchSubjectPractice(state.selectedDetailSubjectKey);
+            }
+        }
+
+        function launchSubjectPractice(subjectKey) {
+            switchTab('quiz');
+            startQuiz(subjectKey);
+        }
+
+        // ==========================================
+        // 7. MIDDLE SCHOOL PRACTICE QUIZ ENGINE (S1–S3)
+        // ==========================================
+        function populateQuizSubjectDropdown() {
+            const select = document.getElementById('quiz-subject-select');
+            const availableSubjects = Object.values(QUESTION_BANK).filter(s => {
+                if (s.id === 'custom') return true;
+                if (state.selectedForm !== 'S3' && ['s3_physics', 's3_chemistry', 's3_biology'].includes(s.id)) {
+                    return false;
+                }
+                return (s[state.selectedForm] && s[state.selectedForm].length > 0) || (s.S2 && s.S2.length > 0);
+            });
+
+            const grouped = {};
+            availableSubjects.forEach(s => {
+                if (!grouped[s.category]) grouped[s.category] = [];
+                grouped[s.category].push(s);
+            });
+
+            select.innerHTML = Object.entries(grouped).map(([cat, list]) => `
+                <optgroup label="${escapeHTML(cat)}">
+                    ${list.map(s => `<option value="${s.id}" ${s.id === state.activeSubject ? 'selected' : ''}>${escapeHTML(s.label)}</option>`).join('')}
+                </optgroup>
+            `).join('');
+        }
+
+        function populateNotesDatalist() {
+            const dl = document.getElementById('all-subjects-datalist');
+            dl.innerHTML = MIDDLE_SCHOOL_SUBJECTS.map(s => `<option value="${escapeHTML(`${state.selectedForm} ${s.title}`)}">`).join('');
+        }
+
+        function startQuiz(subjectId) {
+            let subjObj = QUESTION_BANK[subjectId] || QUESTION_BANK.english;
+            let pool = subjObj[state.selectedForm];
+
+            if ((!pool || pool.length === 0) && subjectId !== 'custom') {
+                pool = subjObj.S3 || subjObj.S2 || subjObj.S1;
+            }
+
+            if ((!pool || pool.length === 0) && subjectId !== 'custom') {
+                subjObj = QUESTION_BANK.english;
+                pool = subjObj[state.selectedForm];
+                subjectId = 'english';
+            }
+
+            if (subjectId === 'custom' && (!pool || pool.length === 0)) {
+                showToast('Add a custom question in "My Notes & Timer" first.');
+                switchTab('notes');
+                return;
+            }
+
+            state.activeSubject = subjectId;
+            const select = document.getElementById('quiz-subject-select');
+            if (select) select.value = subjectId;
+
+            state.questions = shuffleArray([...pool]).map(item => {
+                const mappedOpts = item.options.map((text, idx) => ({
+                    text,
+                    isCorrect: idx === item.answer
+                }));
+                const shuffled = shuffleArray(mappedOpts);
+                return {
+                    ...item,
+                    shuffledOptions: shuffled,
+                    correctIndex: shuffled.findIndex(o => o.isCorrect)
+                };
+            });
+
+            state.currentIndex = 0;
+            state.correctCount = 0;
+            document.getElementById('quiz-summary-area').classList.add('hidden');
+            document.getElementById('quiz-active-area').classList.remove('hidden');
+            renderCurrentQuestion();
+        }
+
+        function restartCurrentQuiz() {
+            startQuiz(state.activeSubject);
+        }
+
+        function toggleQuizTimer(enabled) {
+            state.timedMode = enabled;
+            const display = document.getElementById('quiz-timer-display');
+            if (enabled) {
+                display.classList.remove('hidden');
+            } else {
+                display.classList.add('hidden');
+                clearInterval(state.timerInterval);
+            }
+            if (!state.answered && state.questions.length > 0) {
+                setupQuestionTimer();
+            }
+        }
+
+        function setupQuestionTimer() {
+            clearInterval(state.timerInterval);
+            const display = document.getElementById('quiz-timer-display');
+            if (!state.timedMode) return;
+
+            state.timerSeconds = 25;
+            display.textContent = '25s';
+            display.className = 'font-mono font-semibold text-indigo-600 ml-1';
+
+            state.timerInterval = setInterval(() => {
+                state.timerSeconds--;
+                display.textContent = `${state.timerSeconds}s`;
+                if (state.timerSeconds <= 7) {
+                    display.className = 'font-mono font-semibold text-rose-600 ml-1';
+                }
+                if (state.timerSeconds <= 0) {
+                    clearInterval(state.timerInterval);
+                    submitAnswer(-1);
+                }
+            }, 1000);
+        }
+
+        function renderCurrentQuestion() {
+            state.answered = false;
+            const qData = state.questions[state.currentIndex];
+            const total = state.questions.length;
+
+            document.getElementById('quiz-topic-label').textContent = `${state.selectedSchool.code} (${state.selectedForm}) • ${qData.topic}`;
+            document.getElementById('quiz-progress-text').textContent = `Question ${state.currentIndex + 1} of ${total}`;
+            document.getElementById('quiz-progress-bar').style.width = `${Math.round(((state.currentIndex + 1) / total) * 100)}%`;
+            document.getElementById('quiz-question-text').textContent = qData.q;
+            document.getElementById('quiz-feedback-box').classList.add('hidden');
+
+            const letters = ['A', 'B', 'C', 'D'];
+            const optionsList = document.getElementById('quiz-options-list');
+            optionsList.innerHTML = qData.shuffledOptions.map((opt, idx) => `
+                <button id="q-opt-${idx}" onclick="submitAnswer(${idx})" class="w-full p-4 rounded-xl bg-slate-50 hover:bg-indigo-50/60 border border-slate-200 hover:border-indigo-300 text-left flex items-start gap-3.5 transition-all">
+                    <span class="w-6 h-6 rounded-md bg-white border border-slate-200 text-xs font-bold text-slate-600 flex items-center justify-center shrink-0 mt-0.5">
+                        ${letters[idx]}
+                    </span>
+                    <span class="text-sm font-medium text-slate-800 leading-snug">${escapeHTML(opt.text)}</span>
+                </button>
+            `).join('');
+
+            setupQuestionTimer();
+        }
+
+        function submitAnswer(selectedIdx) {
+            if (state.answered) return;
+            state.answered = true;
+            clearInterval(state.timerInterval);
+
+            const qData = state.questions[state.currentIndex];
+            const isCorrect = selectedIdx === qData.correctIndex;
+            if (isCorrect) state.correctCount++;
+
+            qData.shuffledOptions.forEach((_, idx) => {
+                const btn = document.getElementById(`q-opt-${idx}`);
+                btn.disabled = true;
+                if (idx === qData.correctIndex) {
+                    btn.className = 'w-full p-4 rounded-xl bg-emerald-50 border border-emerald-500 text-left flex items-start gap-3.5';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.className = 'w-full p-4 rounded-xl bg-rose-50 border border-rose-500 text-left flex items-start gap-3.5';
+                } else {
+                    btn.className = 'w-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-left flex items-start gap-3.5 opacity-50';
+                }
+            });
+
+            const header = document.getElementById('quiz-feedback-header');
+            header.innerHTML = isCorrect
+                ? `<i class="fa-solid fa-circle-check text-emerald-600"></i><span class="text-emerald-800">Correct</span>`
+                : `<i class="fa-solid fa-circle-xmark text-rose-600"></i><span class="text-rose-800">${selectedIdx === -1 ? "Time's Up" : 'Incorrect'}</span>`;
+
+            document.getElementById('quiz-explanation-text').textContent = qData.explanation;
+            document.getElementById('quiz-mistake-text').textContent = qData.mistake;
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            const isLast = state.currentIndex >= state.questions.length - 1;
+            nextBtn.innerHTML = isLast
+                ? `<span>Finish</span><i class="fa-solid fa-check text-xs"></i>`
+                : `<span>Next Question</span><i class="fa-solid fa-arrow-right text-xs"></i>`;
+
+            document.getElementById('quiz-feedback-box').classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            if (state.currentIndex >= state.questions.length - 1) {
+                document.getElementById('quiz-active-area').classList.add('hidden');
+                document.getElementById('quiz-summary-area').classList.remove('hidden');
+                document.getElementById('quiz-summary-stats').textContent =
+                    `You answered ${state.correctCount} out of ${state.questions.length} questions correctly.`;
+            } else {
+                state.currentIndex++;
+                renderCurrentQuestion();
+            }
+        }
+
+        // ==========================================
+        // 8. CUSTOM NOTES & POMODORO TIMER
+        // ==========================================
+        function syncCustomNotes() {
+            const formatted = state.customNotes.map(n => ({
+                topic: n.subject || 'My Notes',
+                q: n.q,
+                options: n.options,
+                answer: 0,
+                explanation: n.explanation || 'Reviewed from your custom notes.',
+                mistake: 'Double-check your class notes for similar question variations.'
+            }));
+            QUESTION_BANK.custom.S1 = formatted;
+            QUESTION_BANK.custom.S2 = formatted;
+            QUESTION_BANK.custom.S3 = formatted;
+            document.getElementById('notes-count-pill').textContent = state.customNotes.length;
+            document.getElementById('saved-notes-total').textContent = state.customNotes.length;
+        }
+
+        function saveCustomNote(e) {
+            e.preventDefault();
+            const entry = {
+                id: Date.now(),
+                subject: document.getElementById('note-subject').value.trim(),
+                q: document.getElementById('note-question').value.trim(),
+                options: [
+                    document.getElementById('note-opt0').value.trim(),
+                    document.getElementById('note-opt1').value.trim(),
+                    document.getElementById('note-opt2').value.trim(),
+                    document.getElementById('note-opt3').value.trim()
+                ],
+                explanation: document.getElementById('note-exp').value.trim()
+            };
+
+            state.customNotes.unshift(entry);
+            persistNotes();
+            e.target.reset();
+            showToast('Question saved to My Notes.');
+        }
+
+        function deleteNote(id) {
+            state.customNotes = state.customNotes.filter(n => n.id !== id);
+            persistNotes();
+        }
+
+        function clearAllNotes() {
+            if (state.customNotes.length === 0) return;
+            state.customNotes = [];
+            persistNotes();
+            showToast('All custom notes cleared.');
+        }
+
+        function persistNotes() {
+            try {
+                localStorage.setItem('hkstudy_middle_custom_notes', JSON.stringify(state.customNotes));
+            } catch (e) {}
+            syncCustomNotes();
+            renderSavedNotesList();
+        }
+
+        function renderSavedNotesList() {
+            const container = document.getElementById('saved-notes-list');
+            if (state.customNotes.length === 0) {
+                container.innerHTML = `<div class="text-xs text-slate-400 py-4 text-center">No custom questions saved yet.</div>`;
+                return;
+            }
+            container.innerHTML = state.customNotes.map(n => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3">
+                    <div>
+                        <span class="text-[11px] font-semibold text-indigo-600">${escapeHTML(n.subject)}</span>
+                        <p class="text-sm font-medium text-slate-900 mt-0.5">${escapeHTML(n.q)}</p>
+                        <p class="text-xs text-emerald-700 mt-1">Answer: ${escapeHTML(n.options[0])}</p>
+                    </div>
+                    <button onclick="deleteNote(${n.id})" class="text-slate-400 hover:text-rose-600 p-1" title="Delete">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function practiceCustomNotes() {
+            if (state.customNotes.length === 0) {
+                showToast('Add at least one custom question first.');
+                return;
+            }
+            switchTab('quiz');
+            startQuiz('custom');
+        }
+
+        function setPomodoroDuration(mins, label) {
+            pomo.totalSeconds = mins * 60;
+            document.getElementById('pomo-mode-label').textContent = label;
+            resetPomodoro();
+        }
+
+        function togglePomodoro() {
+            const btn = document.getElementById('pomo-toggle-btn');
+            if (pomo.running) {
+                clearInterval(pomo.interval);
+                pomo.running = false;
+                btn.textContent = 'Resume';
+            } else {
+                pomo.running = true;
+                btn.textContent = 'Pause';
+                pomo.interval = setInterval(() => {
+                    pomo.remainingSeconds--;
+                    updatePomoText();
+                    if (pomo.remainingSeconds <= 0) {
+                        clearInterval(pomo.interval);
+                        pomo.running = false;
+                        btn.textContent = 'Start';
+                        showToast('Study timer finished!');
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetPomodoro() {
+            clearInterval(pomo.interval);
+            pomo.running = false;
+            pomo.remainingSeconds = pomo.totalSeconds;
+            document.getElementById('pomo-toggle-btn').textContent = 'Start';
+            updatePomoText();
+        }
+
+        function updatePomoText() {
+            const m = Math.floor(pomo.remainingSeconds / 60).toString().padStart(2, '0');
+            const s = (pomo.remainingSeconds % 60).toString().padStart(2, '0');
+            document.getElementById('pomo-time').textContent = `${m}:${s}`;
+        }
+
+        // ==========================================
+        // 8. UTILITIES
+        // ==========================================
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-md transition-all duration-300';
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
